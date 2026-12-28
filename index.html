@@ -223,7 +223,10 @@
     border-radius: 14px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     position: relative; padding: 5px;
+    cursor: pointer;
+    transition: 0.2s;
   }
+  .room-zone:hover { background: rgba(255, 255, 255, 0.96); border-color: #1d6f5c; }
   .zone-caption {
     position: absolute; bottom: 4px;
     font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px;
@@ -237,6 +240,7 @@
     border: 2px solid #2b6e5c; border-radius: 16px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     position: relative;
+    cursor: pointer;
   }
 
   .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
@@ -262,7 +266,7 @@
 
   .wood-table.booked {
     background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
-    border: 2px solid #881337 !important;
+    border: 2.5px solid #881337 !important;
     color: #ffffff !important;
   }
   .wood-table.checking {
@@ -288,6 +292,35 @@
     padding: 2px 8px; border-radius: 999px;
     background: #9f1239; color: #fff; white-space: nowrap; z-index: 3;
   }
+
+  /* Rich Floating Hover Tooltip for Complete Booking Info */
+  #tableHoverTooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    min-width: 220px;
+    max-width: 270px;
+    background: linear-gradient(180deg, #133128 0%, #0c221b 100%);
+    color: #ecfdf5;
+    border: 1.5px solid #6ee7b7;
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: 0 16px 36px rgba(12, 34, 27, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  #tableHoverTooltip .tt-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #a7f3d0;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+  #tableHoverTooltip .tt-row { margin-bottom: 3px; color: #e2e8f0; }
 
   .cafe-bottom-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding: 0 4px; }
   .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
@@ -339,8 +372,9 @@
   .upcoming-item {
     display: flex; justify-content: space-between; align-items: center;
     padding: 5px 9px; border-radius: 10px; background: var(--card-soft);
-    margin-bottom: 5px; font-size: 11.5px;
+    margin-bottom: 5px; font-size: 11.5px; cursor: pointer;
   }
+  .upcoming-item:hover { background: #dcece5; }
   .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
 
   /* BOTTOM ROW */
@@ -348,9 +382,13 @@
   @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
 
   .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 5px; }
-  .cal-day { padding: 3.5px 0; border-radius: 7px; font-weight: 600; color: var(--muted); }
-  .cal-day.today { background: var(--coral); color: #fff; font-weight: 700; }
+  .cal-day {
+    padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted);
+    cursor: pointer; transition: 0.15s; border: 1.5px solid transparent;
+  }
+  .cal-day:hover { background: #e2f1eb; color: var(--text); }
   .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
+  .cal-day.selected { background: var(--coral) !important; color: #ffffff !important; font-weight: 700; }
 
   .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 5px; }
   .mini-sheet th, .mini-sheet td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -364,6 +402,9 @@
 </head>
 <body>
 
+<!-- Floating Hover Tooltip -->
+<div id="tableHoverTooltip"></div>
+
 <div class="app-shell">
 
   <!-- Left Botanical Forest Sidebar -->
@@ -376,9 +417,9 @@
       </div>
 
       <nav class="nav-list">
-        <div class="nav-item active">🏠 Dashboard</div>
-        <div class="nav-item">🪑 Tables (8)</div>
-        <div class="nav-item">🗓️ Schedule</div>
+        <div class="nav-item active" onclick="selectCalendarDate('ALL')">🏠 Dashboard</div>
+        <div class="nav-item" onclick="selectCalendarDate('ALL')">🪑 Tables (8)</div>
+        <div class="nav-item" onclick="selectCalendarDate('29 Dec')">🗓️ Schedule</div>
         <div class="nav-item">📊 Live Ledger</div>
         <div class="nav-item">✉️ Confirmations</div>
       </nav>
@@ -422,7 +463,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">08:30 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">10:09 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -432,7 +473,7 @@
       <!-- Center Sunlit Botanical Cafe Floor Map -->
       <div class="cafe-interior">
         <div class="cafe-header-bar">
-          <span style="font-size:12px;font-weight:600;color:#a7f3d0">🪟 Sunlit Glass & Matcha Bar</span>
+          <span style="font-size:12px;font-weight:600;color:#a7f3d0" id="viewingDateLabel">🪟 Viewing: All Upcoming Dates</span>
           <span style="font-size:19px;font-weight:700;letter-spacing:0.4px">Soni's Cafe</span>
           <div class="kpi-chips">
             <span class="kpi-chip">🪑 Total: 8</span>
@@ -442,7 +483,7 @@
         </div>
 
         <div class="real-cafe-layout">
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T7">
             <div class="furniture-set">
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
               <div class="wood-table sz-2-round" data-table="Table 7" data-alt="T7">T7<small>2p</small></div>
@@ -451,7 +492,7 @@
             <span class="zone-caption">🪟 Window Date</span>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T3">
             <div class="furniture-set">
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
               <div class="wood-table sz-2-sq" data-table="Table 3" data-alt="T3">T3<small>2p</small></div>
@@ -460,7 +501,7 @@
             <span class="zone-caption">🍵 Matcha Bar</span>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T8">
             <div class="furniture-set">
               <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
@@ -470,7 +511,7 @@
             <span class="zone-caption">🌿 Garden View</span>
           </div>
 
-          <div class="outdoor-deck">
+          <div class="outdoor-deck" data-zone-table="Deck">
             <span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span>
             <div class="furniture-set">
               <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
@@ -481,7 +522,7 @@
             <div class="table-pill" id="pill-Deck" style="display:none"></div>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T12">
             <div class="furniture-set">
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
               <div class="wood-table sz-2-sq" data-table="Table 12" data-alt="T12">T12<small>2p ⚡</small></div>
@@ -490,7 +531,7 @@
             <span class="zone-caption">💻 Laptop Zone</span>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T4">
             <div class="furniture-set">
               <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
@@ -500,7 +541,7 @@
             <span class="zone-caption">Centre Salon</span>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T10">
             <div class="furniture-set">
               <span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span>
               <span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span>
@@ -511,12 +552,12 @@
             <span class="zone-caption">Long Table</span>
           </div>
 
-          <div class="room-zone" style="background:rgba(19,49,40,0.06)">
+          <div class="room-zone" style="background:rgba(19,49,40,0.06);cursor:default">
             <div style="font-size:17px">🪴</div>
             <div style="font-size:10.5px;font-weight:700;color:#133128">Host Desk</div>
           </div>
 
-          <div class="room-zone">
+          <div class="room-zone" data-zone-table="T6">
             <div class="furniture-set">
               <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
               <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
@@ -526,14 +567,14 @@
             <span class="zone-caption">📚 Bookshelf</span>
           </div>
 
-          <div class="room-zone" style="background:rgba(19,49,40,0.06)">
+          <div class="room-zone" style="background:rgba(19,49,40,0.06);cursor:default">
             <div style="font-size:17px">🥐</div>
             <div style="font-size:10.5px;font-weight:700;color:#133128">Bakery Case</div>
           </div>
         </div>
 
         <div class="cafe-bottom-strip">
-          <span class="decor-pill">🪴 Conservatory Plants</span>
+          <span class="decor-pill">🪴 Hover any table for full details</span>
           <div class="entrance-bar">↑ Main Entrance</div>
           <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
         </div>
@@ -565,8 +606,8 @@
 
         <div class="upcoming-card">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-            <strong style="font-size:13.5px">Upcoming Bookings</strong>
-            <span style="font-size:11px;color:var(--green);font-weight:700">Live ●</span>
+            <strong style="font-size:13.5px" id="upcomingTitle">Upcoming Bookings</strong>
+            <span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">Show All</span>
           </div>
           <div id="upcomingList"></div>
         </div>
@@ -577,13 +618,19 @@
     <div class="bot-row">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:14px">Calendar</strong>
-          <span style="font-size:11px;color:var(--teal-accent);font-weight:700">Dec 2026</span>
+          <strong style="font-size:14px">Calendar (Click Date)</strong>
+          <span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">All Dates</span>
         </div>
-        <div style="text-align:center;font-size:11.5px;font-weight:700;margin-top:3px">December 2026</div>
-        <div class="cal-grid">
+        <div style="text-align:center;font-size:11.5px;font-weight:700;margin-top:3px">Dec 2026 – Jan 2027</div>
+        <div class="cal-grid" id="calendarGrid">
           <div style="font-size:10px;color:var(--muted)">Su</div><div style="font-size:10px;color:var(--muted)">Mo</div><div style="font-size:10px;color:var(--muted)">Tu</div><div style="font-size:10px;color:var(--muted)">We</div><div style="font-size:10px;color:var(--muted)">Th</div><div style="font-size:10px;color:var(--muted)">Fr</div><div style="font-size:10px;color:var(--muted)">Sa</div>
-          <div class="cal-day">27</div><div class="cal-day today">28</div><div class="cal-day has-b">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div class="cal-day">1</div><div class="cal-day">2</div>
+          <div class="cal-day" data-cal="27 Dec" onclick="selectCalendarDate('27 Dec')">27</div>
+          <div class="cal-day" data-cal="28 Dec" onclick="selectCalendarDate('28 Dec')">28</div>
+          <div class="cal-day" data-cal="29 Dec" onclick="selectCalendarDate('29 Dec')">29</div>
+          <div class="cal-day" data-cal="30 Dec" onclick="selectCalendarDate('30 Dec')">30</div>
+          <div class="cal-day" data-cal="31 Dec" onclick="selectCalendarDate('31 Dec')">31</div>
+          <div class="cal-day" data-cal="1 Jan" onclick="selectCalendarDate('1 Jan')">1</div>
+          <div class="cal-day" data-cal="2 Jan" onclick="selectCalendarDate('2 Jan')">2</div>
         </div>
       </div>
 
@@ -593,7 +640,7 @@
           <span style="font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:999px">Sync Live ●</span>
         </div>
         <table class="mini-sheet">
-          <thead><tr><th>ID</th><th>Guest</th><th>Table</th><th>Time</th></tr></thead>
+          <thead><tr><th>ID</th><th>Guest</th><th>Table</th><th>Date & Time</th></tr></thead>
           <tbody id="miniSheetBody"></tbody>
         </table>
       </div>
@@ -623,15 +670,17 @@
   const { default: Vapi } = await import(vapiSdkUrl);
   const vapi = new Vapi(VAPI_PUBLIC_KEY);
 
-  const STORAGE_KEY = "sonis_cafe_bookings_v1";
+  const STORAGE_KEY = "sonis_cafe_bookings_v2";
   let inCall = false;
   let isMuted = false;
   let callSeconds = 0;
   let timerInterval = null;
   let bookings = [];
   let liveDraft = null;
+  let selectedDateFilter = "ALL";
+  let currentTableBookingsMap = {};
 
-  // Load cached bookings immediately so red tables persist across refresh
+  // Load saved bookings from localStorage immediately so red tables persist on refresh
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) bookings = saved;
@@ -643,7 +692,14 @@
     } catch (e) {}
   }
 
-  // Parse booking day (e.g. "Wed, 30 Dec" or "2026-12-30") and keep red ONLY until that day passes
+  function extractDayMonth(dayStr) {
+    const match = String(dayStr || '').match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+    if (!match) return "";
+    const d = parseInt(match[1], 10);
+    const m = match[2].slice(0, 1).toUpperCase() + match[2].slice(1, 3).toLowerCase();
+    return `${d} ${m}`;
+  }
+
   function isBookingStillActive(b) {
     const status = String(b.Status || b['Status '] || 'Confirmed').trim();
     if (status === 'Cancelled') return false;
@@ -651,29 +707,26 @@
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    // 1. Check explicit ISO date if stored
     if (b.date_iso && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date_iso).trim())) {
       const [y, m, d] = String(b.date_iso).trim().split('-').map(Number);
-      const bookDate = new Date(y, m - 1, d);
-      return bookDate >= todayStart;
+      return new Date(y, m - 1, d) >= todayStart;
     }
 
-    // 2. Parse human Day string like "Wed, 30 Dec" or "30 Dec" or "2 Jan"
-    const dayStr = String(b.Day || '').trim();
-    const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
-    const match = dayStr.match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
-    if (match) {
-      const dayNum = parseInt(match[1], 10);
-      const monIdx = months[match[2].toLowerCase()];
+    const dm = extractDayMonth(b.Day);
+    const months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+    if (dm) {
+      const [dStr, mStr] = dm.split(' ');
       let year = now.getFullYear();
-      // Handle year rollover (e.g., booking in Jan while today is Dec)
-      if (now.getMonth() === 11 && monIdx === 0) year += 1;
-      const bookDate = new Date(year, monIdx, dayNum);
-      return bookDate >= todayStart;
+      if (now.getMonth() === 11 && months[mStr] === 0) year += 1;
+      return new Date(year, months[mStr], parseInt(dStr, 10)) >= todayStart;
     }
-
     return true;
   }
+
+  window.selectCalendarDate = (dateToken) => {
+    selectedDateFilter = dateToken;
+    renderDashboard();
+  };
 
   function updateClock() {
     const now = new Date();
@@ -694,7 +747,19 @@
   }
 
   function updateBookingDetailsCard(item, isDraft = false) {
-    if (!item) return;
+    if (!item) {
+      document.getElementById('guestAvatarInitial').innerText = '👤';
+      document.getElementById('detId').innerText = selectedDateFilter === 'ALL' ? 'Live Desk' : selectedDateFilter;
+      document.getElementById('detTime').innerText = `${selectedDateFilter === 'ALL' ? 'No bookings' : selectedDateFilter + ' · Free'}`;
+      document.getElementById('detGuests').innerText = '-- Guests';
+      document.getElementById('detTable').innerText = 'All Tables Open';
+      document.getElementById('detName').innerText = '--';
+      document.getElementById('detEmail').innerText = '--';
+      document.getElementById('detNotes').innerText = 'Standard Table Setup';
+      document.getElementById('detStatusBadge').className = 'status-pill-badge';
+      document.getElementById('detStatusBadge').innerText = '✓ Open';
+      return;
+    }
     const gName = item.Name || item['Name '] || item.Guest || 'Guest on Call';
     const initial = gName && gName !== 'Guest on Call' ? gName.trim()[0].toUpperCase() : '🎙️';
     const statusBadge = document.getElementById('detStatusBadge');
@@ -720,25 +785,44 @@
   function renderDashboard() {
     document.querySelectorAll('.wood-table').forEach(el => el.classList.remove('booked', 'checking', 'active'));
     document.querySelectorAll('.table-pill').forEach(p => { p.style.display = 'none'; p.innerText = ''; });
+    currentTableBookingsMap = {};
 
-    // Filter out bookings whose date has already passed
     const activeBookings = bookings.filter(isBookingStillActive);
     if (activeBookings.length !== bookings.length) {
       bookings = activeBookings;
       saveLocalBookings();
     }
 
+    const bookedDayTokens = new Set(activeBookings.map(b => extractDayMonth(b.Day)).filter(Boolean));
+    document.querySelectorAll('.cal-day').forEach(dayEl => {
+      const token = dayEl.getAttribute('data-cal');
+      dayEl.classList.toggle('has-b', bookedDayTokens.has(token));
+      dayEl.classList.toggle('selected', selectedDateFilter === token);
+    });
+
+    const filteredBookings = selectedDateFilter === 'ALL'
+      ? activeBookings
+      : activeBookings.filter(b => extractDayMonth(b.Day) === selectedDateFilter);
+
+    document.getElementById('viewingDateLabel').innerText =
+      selectedDateFilter === 'ALL'
+        ? '🪟 Viewing: All Active Bookings'
+        : `🗓️ Viewing Floor for: ${selectedDateFilter}`;
+    document.getElementById('upcomingTitle').innerText =
+      selectedDateFilter === 'ALL' ? 'Upcoming Bookings' : `Bookings on ${selectedDateFilter}`;
+
     const occupiedTables = new Set();
-    activeBookings.forEach((b, idx) => {
+    filteredBookings.forEach((b, idx) => {
       const el = findTableEl(b.Table);
       if (el) {
         const alt = el.getAttribute('data-alt');
         occupiedTables.add(alt);
-        el.classList.add(idx === activeBookings.length - 1 ? 'active' : 'booked');
+        currentTableBookingsMap[alt] = b;
+        el.classList.add(idx === filteredBookings.length - 1 ? 'active' : 'booked');
         const pill = document.getElementById(`pill-${alt}`);
         if (pill) {
           pill.style.display = 'inline-block';
-          pill.innerText = `✓ Booked · ${b.Name || b.Guest || 'Guest'} (${b.Day || ''})`;
+          pill.innerText = `✓ ${b.Name || b.Guest || 'Booked'} · ${b.Day || ''}`;
         }
       }
     });
@@ -748,8 +832,10 @@
 
     if (liveDraft) {
       updateBookingDetailsCard(liveDraft, true);
-    } else if (activeBookings.length > 0) {
-      updateBookingDetailsCard(activeBookings[activeBookings.length - 1], false);
+    } else if (filteredBookings.length > 0) {
+      updateBookingDetailsCard(filteredBookings[filteredBookings.length - 1], false);
+    } else {
+      updateBookingDetailsCard(null, false);
     }
 
     const listItems = [];
@@ -760,13 +846,16 @@
           <span class="tag-status" style="background:var(--amber-soft);color:var(--amber)">Pending</span>
         </div>`);
     }
-    [...activeBookings].reverse().slice(0, 2).forEach(b => {
+    [...filteredBookings].reverse().slice(0, 3).forEach(b => {
       listItems.push(`
-        <div class="upcoming-item">
+        <div class="upcoming-item" onclick='window.showBookingDetail(${JSON.stringify(b).replace(/'/g, "&apos;")})'>
           <div><strong>🕒 ${b.Day || ''} · ${b.Time || ''}</strong><div style="color:var(--muted)">${b.Table || ''} · ${b.Name || b.Guest || ''} (${b.Guests || 2}p)</div></div>
           <span class="tag-status" style="background:var(--green-soft);color:var(--green)">Confirmed</span>
         </div>`);
     });
+    if (listItems.length === 0) {
+      listItems.push(`<div style="font-size:11.5px;color:var(--muted);padding:8px">No reservations on ${selectedDateFilter}. All 8 tables are open!</div>`);
+    }
     document.getElementById('upcomingList').innerHTML = listItems.join('');
 
     document.getElementById('miniSheetBody').innerHTML = [...activeBookings].reverse().slice(0, 3).map(b => `
@@ -777,6 +866,54 @@
         <td>${b.Day || ''} · ${b.Time || ''}</td>
       </tr>`).join('');
   }
+
+  window.showBookingDetail = (b) => updateBookingDetailsCard(b, false);
+
+  // Hover Tooltip Listeners on Every Table Zone
+  const tooltip = document.getElementById('tableHoverTooltip');
+  const tableSpecs = {
+    T7: "Table 7 · Window Corner (2 Seats)",
+    T3: "Table 3 · Matcha Bar (2 Seats)",
+    T8: "Table 8 · Garden View (4 Seats)",
+    Deck: "Garden Patio Deck (8 Seats)",
+    T12: "Table 12 · Laptop Zone (2 Seats)",
+    T4: "Table 4 · Centre Salon (4 Seats)",
+    T10: "Table 10 · Long Group Table (6 Seats)",
+    T6: "Table 6 · Bookshelf Corner (4 Seats)"
+  };
+
+  document.querySelectorAll('[data-zone-table]').forEach(zone => {
+    const code = zone.getAttribute('data-zone-table');
+    zone.addEventListener('mouseenter', () => {
+      const b = currentTableBookingsMap[code];
+      if (b) {
+        tooltip.innerHTML = `
+          <div class="tt-title"><span>🔴 ${b.Table || code} · Booked</span><span>${b.Booking_ID || ''}</span></div>
+          <div class="tt-row">👤 <strong>Guest:</strong> ${b.Name || b.Guest || 'Guest'}</div>
+          <div class="tt-row">🗓️ <strong>When:</strong> ${b.Day || ''} at ${b.Time || ''}</div>
+          <div class="tt-row">👥 <strong>Party:</strong> ${b.Guests || 2} Guests (${b.Occasion || 'Casual'})</div>
+          <div class="tt-row">✉️ <strong>Email:</strong> ${b.Email || '--'}</div>
+          <div class="tt-row">📝 <strong>Notes:</strong> ${b.Special_Notes || 'Standard setup'}</div>
+        `;
+      } else {
+        tooltip.innerHTML = `
+          <div class="tt-title"><span>🟢 ${tableSpecs[code] || code}</span><span>Open</span></div>
+          <div class="tt-row">Available for reservation${selectedDateFilter !== 'ALL' ? ` on ${selectedDateFilter}` : ''}.</div>
+        `;
+      }
+      tooltip.style.display = 'block';
+    });
+    zone.addEventListener('mousemove', (e) => {
+      tooltip.style.left = Math.min(window.innerWidth - 285, e.clientX + 14) + 'px';
+      tooltip.style.top = Math.min(window.innerHeight - 175, e.clientY + 14) + 'px';
+    });
+    zone.addEventListener('mouseleave', () => {
+      tooltip.style.display = 'none';
+    });
+    zone.addEventListener('click', () => {
+      if (currentTableBookingsMap[code]) updateBookingDetailsCard(currentTableBookingsMap[code], false);
+    });
+  });
 
   function resetCallUI() {
     inCall = false;
@@ -804,7 +941,9 @@
       const rows = Array.isArray(data) ? data : (data.bookings || []);
       const validRows = rows.filter(r => r.Booking_ID && isBookingStillActive(r));
       if (validRows.length > 0) {
-        bookings = validRows;
+        const byId = new Map(bookings.map(b => [b.Booking_ID, b]));
+        validRows.forEach(r => byId.set(r.Booking_ID, r));
+        bookings = Array.from(byId.values()).filter(isBookingStillActive);
         saveLocalBookings();
         renderDashboard();
       }
@@ -838,13 +977,21 @@
     if (msg.type === 'transcript' && msg.transcriptType === 'final') {
       const who = msg.role === 'assistant' ? 'Naina' : 'Guest';
       document.getElementById('liveTranscript').innerText = `${who}: "${msg.transcript}"`;
+
+      // Automatically hang up 2.5 seconds after Naina says goodbye
+      if (msg.role === 'assistant' && /\b(goodbye|bye|have a wonderful|take care)\b/i.test(msg.transcript)) {
+        setTimeout(() => {
+          if (inCall) window.stopVapiCall();
+        }, 2500);
+      }
     }
-    if (msg.type === 'tool-calls' && msg.toolCalls) {
-      msg.toolCalls.forEach(tc => {
-        const fn = tc.function?.name;
-        const args = typeof tc.function?.arguments === 'string'
-          ? JSON.parse(tc.function.arguments)
-          : (tc.function?.arguments || {});
+
+    const calls = msg.toolCalls || msg.toolCallList || [];
+    if ((msg.type === 'tool-calls' || calls.length > 0) && Array.isArray(calls)) {
+      calls.forEach(tc => {
+        const fn = tc.function?.name || tc.name;
+        const rawArgs = tc.function?.arguments ?? tc.arguments ?? {};
+        const args = typeof rawArgs === 'string' ? JSON.parse(rawArgs) : rawArgs;
 
         if (fn === 'check_table') {
           liveDraft = {
@@ -865,11 +1012,12 @@
 
         if (fn === 'book_table') {
           liveDraft = null;
-          bookings.push({
+          const bookedDay = args.day || args.date || 'Mon, 28 Dec';
+          const newBooking = {
             Booking_ID: `SC-${Math.floor(2045 + Math.random() * 900)}`,
             Name: args.guest || args.name || 'Guest',
             Email: args.email || 'sadisoni014@gmail.com',
-            Day: args.day || 'Mon, 28 Dec',
+            Day: bookedDay,
             date_iso: args.date_iso || '',
             Time: args.time || '7:00 PM',
             Guests: args.guests || 2,
@@ -877,9 +1025,11 @@
             Table: args.table || 'Table 7',
             Special_Notes: args.special_notes || 'Standard setup',
             Status: 'Confirmed'
-          });
+          };
+          bookings.push(newBooking);
           saveLocalBookings();
-          document.getElementById('floorSyncBadge').innerText = '● Table Booked!';
+          selectedDateFilter = 'ALL';
+          document.getElementById('floorSyncBadge').innerText = `● ${newBooking.Table} Booked!`;
           document.getElementById('emailTime').innerText = 'Sent just now';
           renderDashboard();
           setTimeout(window.syncFromN8n, 2500);
@@ -903,7 +1053,6 @@
     document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
   };
 
-  // Render cached bookings immediately on load, then sync fresh rows from n8n
   renderDashboard();
   window.syncFromN8n();
 </script>
