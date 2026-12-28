@@ -104,7 +104,7 @@
     min-width: 0;
   }
 
-  /* TOP ROW — Locked Widths So Transcript Never Stretches Layout */
+  /* TOP ROW */
   .top-row {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) 235px 185px;
@@ -293,7 +293,7 @@
   .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
   .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255,255,255,0.88); padding: 3px 11px; border-radius: 999px; }
 
-  /* RIGHT COLUMN — Compact Fit So Booking Details + Upcoming Both Show Completely */
+  /* RIGHT COLUMN */
   .right-stack {
     display: flex;
     flex-direction: column;
@@ -422,7 +422,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">08:26 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">08:30 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -623,12 +623,57 @@
   const { default: Vapi } = await import(vapiSdkUrl);
   const vapi = new Vapi(VAPI_PUBLIC_KEY);
 
+  const STORAGE_KEY = "sonis_cafe_bookings_v1";
   let inCall = false;
   let isMuted = false;
   let callSeconds = 0;
   let timerInterval = null;
   let bookings = [];
   let liveDraft = null;
+
+  // Load cached bookings immediately so red tables persist across refresh
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(saved)) bookings = saved;
+  } catch (e) {}
+
+  function saveLocalBookings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+    } catch (e) {}
+  }
+
+  // Parse booking day (e.g. "Wed, 30 Dec" or "2026-12-30") and keep red ONLY until that day passes
+  function isBookingStillActive(b) {
+    const status = String(b.Status || b['Status '] || 'Confirmed').trim();
+    if (status === 'Cancelled') return false;
+
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    // 1. Check explicit ISO date if stored
+    if (b.date_iso && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date_iso).trim())) {
+      const [y, m, d] = String(b.date_iso).trim().split('-').map(Number);
+      const bookDate = new Date(y, m - 1, d);
+      return bookDate >= todayStart;
+    }
+
+    // 2. Parse human Day string like "Wed, 30 Dec" or "30 Dec" or "2 Jan"
+    const dayStr = String(b.Day || '').trim();
+    const months = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+    const match = dayStr.match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+    if (match) {
+      const dayNum = parseInt(match[1], 10);
+      const monIdx = months[match[2].toLowerCase()];
+      let year = now.getFullYear();
+      // Handle year rollover (e.g., booking in Jan while today is Dec)
+      if (now.getMonth() === 11 && monIdx === 0) year += 1;
+      const bookDate = new Date(year, monIdx, dayNum);
+      return bookDate >= todayStart;
+    }
+
+    return true;
+  }
 
   function updateClock() {
     const now = new Date();
@@ -676,30 +721,35 @@
     document.querySelectorAll('.wood-table').forEach(el => el.classList.remove('booked', 'checking', 'active'));
     document.querySelectorAll('.table-pill').forEach(p => { p.style.display = 'none'; p.innerText = ''; });
 
-    let activeCount = 0;
-    bookings.forEach((b, idx) => {
-      const status = String(b.Status || b['Status '] || 'Confirmed').trim();
-      if (status === 'Cancelled') return;
-      activeCount++;
+    // Filter out bookings whose date has already passed
+    const activeBookings = bookings.filter(isBookingStillActive);
+    if (activeBookings.length !== bookings.length) {
+      bookings = activeBookings;
+      saveLocalBookings();
+    }
+
+    const occupiedTables = new Set();
+    activeBookings.forEach((b, idx) => {
       const el = findTableEl(b.Table);
       if (el) {
         const alt = el.getAttribute('data-alt');
-        el.classList.add(idx === bookings.length - 1 ? 'active' : 'booked');
+        occupiedTables.add(alt);
+        el.classList.add(idx === activeBookings.length - 1 ? 'active' : 'booked');
         const pill = document.getElementById(`pill-${alt}`);
         if (pill) {
           pill.style.display = 'inline-block';
-          pill.innerText = `✓ Booked · ${b.Name || b.Guest || 'Guest'}`;
+          pill.innerText = `✓ Booked · ${b.Name || b.Guest || 'Guest'} (${b.Day || ''})`;
         }
       }
     });
 
-    document.getElementById('bookedCount').innerText = activeCount;
-    document.getElementById('availCount').innerText = Math.max(0, 8 - activeCount);
+    document.getElementById('bookedCount').innerText = occupiedTables.size;
+    document.getElementById('availCount').innerText = Math.max(0, 8 - occupiedTables.size);
 
     if (liveDraft) {
       updateBookingDetailsCard(liveDraft, true);
-    } else if (bookings.length > 0) {
-      updateBookingDetailsCard(bookings[bookings.length - 1], false);
+    } else if (activeBookings.length > 0) {
+      updateBookingDetailsCard(activeBookings[activeBookings.length - 1], false);
     }
 
     const listItems = [];
@@ -710,21 +760,21 @@
           <span class="tag-status" style="background:var(--amber-soft);color:var(--amber)">Pending</span>
         </div>`);
     }
-    [...bookings].reverse().slice(0, 2).forEach(b => {
+    [...activeBookings].reverse().slice(0, 2).forEach(b => {
       listItems.push(`
         <div class="upcoming-item">
-          <div><strong>🕒 ${b.Time || ''} · ${b.Guests || 2}p</strong><div style="color:var(--muted)">${b.Table || ''} · ${b.Name || b.Guest || ''}</div></div>
+          <div><strong>🕒 ${b.Day || ''} · ${b.Time || ''}</strong><div style="color:var(--muted)">${b.Table || ''} · ${b.Name || b.Guest || ''} (${b.Guests || 2}p)</div></div>
           <span class="tag-status" style="background:var(--green-soft);color:var(--green)">Confirmed</span>
         </div>`);
     });
     document.getElementById('upcomingList').innerHTML = listItems.join('');
 
-    document.getElementById('miniSheetBody').innerHTML = [...bookings].reverse().slice(0, 3).map(b => `
+    document.getElementById('miniSheetBody').innerHTML = [...activeBookings].reverse().slice(0, 3).map(b => `
       <tr>
         <td><strong>${b.Booking_ID || ''}</strong></td>
         <td>${b.Name || b.Guest || ''}</td>
         <td>${b.Table || ''}</td>
-        <td>${b.Time || ''}</td>
+        <td>${b.Day || ''} · ${b.Time || ''}</td>
       </tr>`).join('');
   }
 
@@ -752,9 +802,10 @@
       if (!res.ok) return;
       const data = await res.json();
       const rows = Array.isArray(data) ? data : (data.bookings || []);
-      const validRows = rows.filter(r => r.Booking_ID);
+      const validRows = rows.filter(r => r.Booking_ID && isBookingStillActive(r));
       if (validRows.length > 0) {
         bookings = validRows;
+        saveLocalBookings();
         renderDashboard();
       }
     } catch (e) {}
@@ -819,6 +870,7 @@
             Name: args.guest || args.name || 'Guest',
             Email: args.email || 'sadisoni014@gmail.com',
             Day: args.day || 'Mon, 28 Dec',
+            date_iso: args.date_iso || '',
             Time: args.time || '7:00 PM',
             Guests: args.guests || 2,
             Occasion: args.occasion || 'Casual',
@@ -826,6 +878,7 @@
             Special_Notes: args.special_notes || 'Standard setup',
             Status: 'Confirmed'
           });
+          saveLocalBookings();
           document.getElementById('floorSyncBadge').innerText = '● Table Booked!';
           document.getElementById('emailTime').innerText = 'Sent just now';
           renderDashboard();
@@ -850,6 +903,8 @@
     document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
   };
 
+  // Render cached bookings immediately on load, then sync fresh rows from n8n
+  renderDashboard();
   window.syncFromN8n();
 </script>
 </body>
