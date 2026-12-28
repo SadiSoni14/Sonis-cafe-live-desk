@@ -367,7 +367,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">02:59 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">03:42 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -774,7 +774,7 @@
     document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
   };
 
-  setInterval(window.syncFromN8n, 3000);
+  // Sync once on page load (no background polling loop)
   window.syncFromN8n();
 </script>
 </body>
