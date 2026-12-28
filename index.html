@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Soni's Cafe · Botanical Sage & Coastal Desk</title>
+<link rel="preconnect" href="https://googleapis.com">
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+  :root {
+    --forest-nav: #133128;
+    --forest-deep: #0c221b;
+    --card-bg: #fcfefd;
+    --card-soft: #f0f6f3;
+    --border: #cfe0d7;
+    --teal-accent: #1d6f5c;
+    --green: #1f8a5b;
+    --green-soft: #dff4ea;
+    --coral: #e04f5f;
+    --sky: #0284c7;
+    --sky-soft: #e0f2fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --text: #132620;
+    --muted: #556e65;
+    --shadow: 0 10px 26px rgba(19, 49, 40, 0.08);
+  }
+  * { box-sizing: border-box; font-family: 'Playfair Display', Georgia, serif; }
+  .sans-num { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+  html, body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dfece6 0%, #eef5f2 50%, #dce9ef 100%);
+    color: var(--text);
+    padding: 12px 14px;
+  }
+  @media (max-width: 1180px) {
+    html, body { height: auto; overflow: auto; }
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 205px 1fr;
+    gap: 14px;
+    max-width: 1600px;
+    height: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1180px) { .app-shell { grid-template-columns: 1fr; height: auto; } }
+
+  /* Left Botanical Forest Sidebar */
+  .sidebar {
+    background: linear-gradient(180deg, var(--forest-nav) 0%, var(--forest-deep) 100%);
+    color: #eaf4f0;
+    border-radius: 24px;
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 14px 32px rgba(12, 34, 27, 0.22);
+    height: 100%;
+  }
+  .brand-lockup { text-align: center; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
+  .brand-heart { color: #7dd3fc; font-size: 18px; }
+  .brand-name { font-size: 29px; font-weight: 700; line-height: 1.05; color: #ffffff; letter-spacing: 0.3px; }
+  .brand-tagline { font-size: 11px; font-style: italic; letter-spacing: 0.6px; color: #a7c7bc; margin-top: 5px; }
+
+  .nav-list { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; border-radius: 12px;
+    font-size: 14px; font-weight: 600; color: #c4ddd4;
+    cursor: pointer; transition: 0.2s;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.09); color: #ffffff; }
+  .nav-item.active {
+    background: linear-gradient(90deg, #d1fae5 0%, #bae6fd 100%);
+    color: #0c221b; font-weight: 700;
+  }
+
+  .sidebar-footer { text-align: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
+  .quote-script { font-style: italic; font-size: 17px; color: #d1fae5; line-height: 1.2; }
+  .latte-art { font-size: 32px; margin-top: 6px; }
+
+  /* Right Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-rows: 84px 1fr 176px;
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+  }
+  @media (max-width: 1180px) { .workspace { grid-template-rows: auto auto auto; height: auto; } }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  /* TOP ROW */
+  .top-row { display: grid; grid-template-columns: 1.75fr 0.85fr 0.65fr; gap: 12px; }
+  @media (max-width: 1180px) { .top-row { grid-template-columns: 1fr; } }
+
+  .call-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: linear-gradient(90deg, #f7fcfa 0%, #eef7fa 100%);
+    padding: 10px 16px;
+  }
+  .caller-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .naina-photo {
+    width: 50px; height: 50px; border-radius: 15px; flex-shrink: 0;
+    background: linear-gradient(135deg, #1d6f5c 0%, #0284c7 100%);
+    color: #fff; display: grid; place-items: center;
+    font-size: 24px; font-weight: 700; position: relative;
+  }
+  .online-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--green); border: 2px solid #fff; }
+
+  .call-controls-inline { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .timer-pill {
+    font-size: 13px; font-weight: 700;
+    background: var(--forest-nav); color: #d1fae5; padding: 6px 11px; border-radius: 10px;
+  }
+  .btn-pill {
+    border: none; border-radius: 999px; padding: 9px 15px;
+    font-size: 12.5px; font-weight: 700; color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
+  }
+  .btn-pill:hover { transform: translateY(-1px); }
+  .btn-answer { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+  .btn-mute { background: #334155; }
+  .btn-decline { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
+  .btn-answer.pulsing { animation: ringPulse 1.4s infinite; }
+  @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
+
+  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .qa-tile {
+    background: var(--card-soft); border: 1px solid var(--border);
+    border-radius: 11px; padding: 7px 6px; text-align: center;
+    font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; transition: 0.2s;
+  }
+  .qa-tile:hover { background: #dcece5; }
+
+  /* MIDDLE ROW */
+  .mid-row { display: grid; grid-template-columns: 1fr 330px; gap: 12px; min-height: 0; }
+  @media (max-width: 1180px) { .mid-row { grid-template-columns: 1fr; } }
+
+  .cafe-interior {
+    background:
+      linear-gradient(rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, #e8f3ee 0%, #dcebe5 100%);
+    background-size: 26px 26px;
+    border: 2px solid #2b6e5c;
+    border-radius: 20px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .cafe-header-bar {
+    background: linear-gradient(180deg, #163a30 0%, #0e2720 100%);
+    color: #ecfdf5; border-radius: 12px; padding: 7px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 9px; border: 1px solid #3c8c76;
+  }
+  .kpi-chips { display: flex; gap: 8px; }
+  .kpi-chip {
+    background: rgba(255,255,255,0.12); padding: 3px 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600;
+  }
+
+  .real-cafe-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 145px;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+    min-height: 0;
+  }
+  .room-zone {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1.5px dashed #7fb3a2;
+    border-radius: 14px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; padding: 6px;
+  }
+  .zone-caption {
+    position: absolute; bottom: 4px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px;
+    color: #1d5748;
+    background: rgba(232, 245, 240, 0.95); padding: 1.5px 9px; border-radius: 999px;
+  }
+
+  .outdoor-deck {
+    grid-column: 4; grid-row: 1 / span 3;
+    background: linear-gradient(180deg, #d1fae5 0%, #bae6fd 100%);
+    border: 2px solid #2b6e5c; border-radius: 16px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative;
+  }
+
+  .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
+  .chair-dot { position: absolute; background: #274c43; border: 1px solid #132620; border-radius: 3px; z-index: 1; }
+  .ch-l { width: 8px; height: 16px; left: -10px; }
+  .ch-r { width: 8px; height: 16px; right: -10px; }
+  .ch-t { width: 16px; height: 8px; top: -10px; }
+  .ch-b { width: 16px; height: 8px; bottom: -10px; }
+
+  .wood-table {
+    position: relative; z-index: 2;
+    background: #86efac; border: 2px solid #15803d; color: #052e16;
+    font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 4px 10px rgba(19, 49, 40, 0.14); transition: all 0.25s ease; text-align: center;
+  }
+  .wood-table small { font-size: 9.5px; font-weight: 600; font-style: italic; opacity: 0.9; }
+
+  .sz-2-round { width: 54px; height: 54px; border-radius: 50%; font-size: 12.5px; }
+  .sz-2-sq { width: 52px; height: 50px; border-radius: 11px; font-size: 12.5px; }
+  .sz-4-med { width: 74px; height: 52px; border-radius: 12px; font-size: 13px; }
+  .sz-6-long { width: 118px; height: 52px; border-radius: 13px; font-size: 13.5px; }
+  .sz-8-xl { width: 78px; height: 195px; border-radius: 15px; font-size: 14px; }
+
+  .wood-table.booked {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+    border: 2px solid #881337; color: #ffffff;
+  }
+  .wood-table.checking {
+    background: #7dd3fc; border: 2px dashed #0369a1; color: #0c4a6e; transform: scale(1.06);
+  }
+  @keyframes bookedGlow {
+    0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); }
+    70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
+  }
+  .wood-table.active {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+    border: 2.5px solid #ffffff; color: #ffffff;
+    transform: scale(1.07); animation: bookedGlow 1.6s infinite;
+  }
+  .table-pill {
+    margin-top: 9px; font-size: 9.5px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px;
+    background: #9f1239; color: #fff; white-space: nowrap; z-index: 3;
+  }
+
+  .cafe-bottom-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 4px; }
+  .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
+  .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255,255,255,0.88); padding: 3px 11px; border-radius: 999px; }
+
+  /* RIGHT COLUMN */
+  .right-stack { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .booking-details-card {
+    background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
+    border: 1.5px solid #b8d8cb; border-radius: 20px; padding: 13px 15px; box-shadow: var(--shadow);
+  }
+  .bd-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .guest-avatar-circle {
+    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    color: #ffffff; display: grid; place-items: center;
+    font-size: 22px; font-weight: 700;
+    border: 2.5px solid #ffffff; box-shadow: 0 5px 14px rgba(16, 185, 129, 0.25);
+  }
+  .detail-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-bottom: 5px; color: var(--text); font-weight: 600; }
+  .status-pill-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin: 4px 0 8px 0;
+    background: var(--green-soft); color: var(--green);
+  }
+  .status-pill-badge.collecting { background: var(--amber-soft); color: var(--amber); }
+
+  .upcoming-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 11px 14px; box-shadow: var(--shadow);
+    flex: 1; overflow: hidden;
+  }
+  .upcoming-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 9px; border-radius: 10px; background: var(--card-soft);
+    margin-bottom: 6px; font-size: 12px;
+  }
+  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10.5px; }
+
+  /* BOTTOM ROW */
+  .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
+  @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 6px; }
+  .cal-day { padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted); }
+  .cal-day.today { background: var(--coral); color: #fff; font-weight: 700; }
+  .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
+
+  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
+  .mini-sheet th, .mini-sheet td { padding: 4.5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .mini-sheet th { background: var(--green-soft); color: var(--green); font-weight: 700; }
+
+  .email-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Left Botanical Forest Sidebar -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand-lockup">
+        <div class="brand-heart">🌿</div>
+        <div class="brand-name">Soni's<br>Cafe</div>
+        <div class="brand-tagline">Eat · Connect · Celebrate</div>
+      </div>
+
+      <nav class="nav-list">
+        <div class="nav-item active">🏠 Dashboard</div>
+        <div class="nav-item">🪑 Tables (8)</div>
+        <div class="nav-item">🗓️ Schedule</div>
+        <div class="nav-item">📊 Live Ledger</div>
+        <div class="nav-item">✉️ Confirmations</div>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="quote-script">Fresh Brew<br>Calm Vibe 🌿</div>
+      <div class="latte-art">🍵</div>
+    </div>
+  </aside>
+
+  <!-- Main Right Content -->
+  <main class="workspace">
+
+    <!-- Top Row -->
+    <div class="top-row">
+      <div class="card call-banner">
+        <div class="caller-info">
+          <div class="naina-photo">N<span class="online-dot"></span></div>
+          <div style="min-width:0">
+            <div style="font-size:12px;font-weight:700;color:var(--muted)" id="callHeaderTitle">📞 AI Host Naina · Ready</div>
+            <div style="font-size:17.5px;font-weight:700;color:var(--text)" id="callerDisplay">Soni's Cafe Front Desk</div>
+            <div style="font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="liveTranscript">Click Answer to speak with Naina & book a table</div>
+          </div>
+        </div>
+        <div class="call-controls-inline">
+          <span class="timer-pill sans-num" id="callTimer">00:00</span>
+          <button class="btn-pill btn-answer pulsing" id="answerBtn" onclick="startVapiCall()">📞 Answer</button>
+          <button class="btn-pill btn-mute" id="muteBtn" onclick="toggleMute()">🔇 Mute</button>
+          <button class="btn-pill btn-decline" id="declineBtn" onclick="stopVapiCall()">📵 End</button>
+        </div>
+      </div>
+
+      <div class="card" style="padding:10px 14px">
+        <div style="font-size:13px;font-weight:700">Quick Actions</div>
+        <div class="qa-grid">
+          <div class="qa-tile" onclick="startVapiCall()">📞 New Call</div>
+          <div class="qa-tile" onclick="syncFromN8n()">🔄 Sync Live</div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
+        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">02:59 PM</div>
+        <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
+      </div>
+    </div>
+
+    <!-- Middle Row -->
+    <div class="mid-row" id="floorSection">
+      <!-- Center Sunlit Botanical Cafe Floor Map -->
+      <div class="cafe-interior">
+        <div class="cafe-header-bar">
+          <span style="font-size:12px;font-weight:600;color:#a7f3d0">🪟 Sunlit Glass & Matcha Bar</span>
+          <span style="font-size:19px;font-weight:700;letter-spacing:0.4px">Soni's Cafe</span>
+          <div class="kpi-chips">
+            <span class="kpi-chip">🪑 Total: 8</span>
+            <span class="kpi-chip" style="color:#86efac">● Open: <span id="availCount">8</span></span>
+            <span class="kpi-chip" style="color:#fda4af">● Booked: <span id="bookedCount">0</span></span>
+          </div>
+        </div>
+
+        <div class="real-cafe-layout">
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-2-round" data-table="Table 7" data-alt="T7">T7<small>2p</small></div>
+            </div>
+            <div class="table-pill" id="pill-T7" style="display:none"></div>
+            <span class="zone-caption">🪟 Window Date</span>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-2-sq" data-table="Table 3" data-alt="T3">T3<small>2p</small></div>
+            </div>
+            <div class="table-pill" id="pill-T3" style="display:none"></div>
+            <span class="zone-caption">🍵 Matcha Bar</span>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-4-med" data-table="Table 8" data-alt="T8">T8<small>4p · Garden</small></div>
+            </div>
+            <div class="table-pill" id="pill-T8" style="display:none"></div>
+            <span class="zone-caption">🌿 Garden View</span>
+          </div>
+
+          <div class="outdoor-deck">
+            <span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span>
+            <div class="furniture-set">
+              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
+              <span class="chair-dot ch-l" style="top:24%"></span><span class="chair-dot ch-l" style="top:50%"></span><span class="chair-dot ch-l" style="top:76%"></span>
+              <span class="chair-dot ch-r" style="top:24%"></span><span class="chair-dot ch-r" style="top:50%"></span><span class="chair-dot ch-r" style="top:76%"></span>
+              <div class="wood-table sz-8-xl" data-table="Deck" data-alt="Deck">Deck<small>8 Seats<br>Large</small></div>
+            </div>
+            <div class="table-pill" id="pill-Deck" style="display:none"></div>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-2-sq" data-table="Table 12" data-alt="T12">T12<small>2p ⚡</small></div>
+            </div>
+            <div class="table-pill" id="pill-T12" style="display:none"></div>
+            <span class="zone-caption">💻 Laptop Zone</span>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-4-med" data-table="Table 4" data-alt="T4">T4<small>4p · Centre</small></div>
+            </div>
+            <div class="table-pill" id="pill-T4" style="display:none"></div>
+            <span class="zone-caption">Centre Salon</span>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span>
+              <span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span>
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-6-long" data-table="Table 10" data-alt="T10">T10<small>6p · Long Group</small></div>
+            </div>
+            <div class="table-pill" id="pill-T10" style="display:none"></div>
+            <span class="zone-caption">Long Table</span>
+          </div>
+
+          <div class="room-zone" style="background:rgba(19,49,40,0.06)">
+            <div style="font-size:17px">🪴</div>
+            <div style="font-size:10.5px;font-weight:700;color:#133128">Host Desk</div>
+          </div>
+
+          <div class="room-zone">
+            <div class="furniture-set">
+              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
+              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
+              <div class="wood-table sz-4-med" data-table="Table 6" data-alt="T6">T6<small>4p · Books</small></div>
+            </div>
+            <div class="table-pill" id="pill-T6" style="display:none"></div>
+            <span class="zone-caption">📚 Bookshelf</span>
+          </div>
+
+          <div class="room-zone" style="background:rgba(19,49,40,0.06)">
+            <div style="font-size:17px">🥐</div>
+            <div style="font-size:10.5px;font-weight:700;color:#133128">Bakery Case</div>
+          </div>
+        </div>
+
+        <div class="cafe-bottom-strip">
+          <span class="decor-pill">🪴 Conservatory Plants</span>
+          <div class="entrance-bar">↑ Main Entrance</div>
+          <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-stack">
+        <div class="booking-details-card">
+          <div class="bd-header">
+            <strong style="font-size:15.5px">Booking Details</strong>
+            <span style="font-size:11.5px;color:var(--teal-accent);font-weight:700" id="detId">Live Desk</span>
+          </div>
+
+          <div class="bd-body">
+            <div>
+              <div class="detail-row">🗓️ <span id="detTime">Today · --:--</span></div>
+              <div class="detail-row">👥 <span id="detGuests">-- Guests</span></div>
+              <div class="detail-row">🪑 <span id="detTable">Table --</span></div>
+            </div>
+            <div class="guest-avatar-circle" id="guestAvatarInitial">👤</div>
+          </div>
+
+          <div class="status-pill-badge" id="detStatusBadge">✓ Ready</div>
+
+          <div class="detail-row">👤 Customer: <strong id="detName">--</strong></div>
+          <div class="detail-row">✉️ <span id="detEmail">--</span></div>
+          <div class="detail-row" style="margin-bottom:0">📝 <span id="detNotes" style="color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Standard Table Setup</span></div>
+        </div>
+
+        <div class="upcoming-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <strong style="font-size:14px">Upcoming Bookings</strong>
+            <span style="font-size:11px;color:var(--green);font-weight:700">Live ●</span>
+          </div>
+          <div id="upcomingList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row -->
+    <div class="bot-row">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:14px">Calendar</strong>
+          <span style="font-size:11px;color:var(--teal-accent);font-weight:700">Dec 2026</span>
+        </div>
+        <div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">December 2026</div>
+        <div class="cal-grid">
+          <div style="font-size:10px;color:var(--muted)">Su</div><div style="font-size:10px;color:var(--muted)">Mo</div><div style="font-size:10px;color:var(--muted)">Tu</div><div style="font-size:10px;color:var(--muted)">We</div><div style="font-size:10px;color:var(--muted)">Th</div><div style="font-size:10px;color:var(--muted)">Fr</div><div style="font-size:10px;color:var(--muted)">Sa</div>
+          <div class="cal-day">27</div><div class="cal-day today">28</div><div class="cal-day has-b">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div class="cal-day">1</div><div class="cal-day">2</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong style="font-size:14px">📊 Live Ledger</strong>
+          <span style="font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:999px">Sync Live ●</span>
+        </div>
+        <table class="mini-sheet">
+          <thead><tr><th>ID</th><th>Guest</th><th>Table</th><th>Time</th></tr></thead>
+          <tbody id="miniSheetBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
+          <strong style="font-size:14px">✉️ Email Automation</strong>
+          <span style="font-size:11px;color:var(--green);font-weight:700">Auto ●</span>
+        </div>
+        <div class="email-row"><span>✉️ Booking Confirmation</span><span style="color:var(--muted);font-size:10.5px" id="emailTime">Just now</span></div>
+        <div class="email-row"><span>📋 Floor Status Synced</span><span style="color:var(--muted);font-size:10.5px">Auto</span></div>
+        <div class="email-row" style="border:none"><span>✅ Auto Email Enabled</span><span style="color:var(--green);font-weight:700">Active</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script type="module">
+  // Safe URL builders so paths never truncate on copy-paste
+  const vapiSdkUrl = ["https:/", "esm.sh", "@vapi-ai", "web"].join("/");
+  const N8N_GET_WEBHOOK_URL = ["https:/", "sadisoni.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
+
+  const VAPI_PUBLIC_KEY   = "a821deed-229d-480b-b64f-f27a20345e3a";
+  const VAPI_ASSISTANT_ID = "37d7ec52-c494-454b-808d-392ffab2d0f2";
+
+  const { default: Vapi } = await import(vapiSdkUrl);
+  const vapi = new Vapi(VAPI_PUBLIC_KEY);
+
+  let inCall = false;
+  let isMuted = false;
+  let callSeconds = 0;
+  let timerInterval = null;
+  let bookings = [];
+  let liveDraft = null;
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById('clockDisplay').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  function findTableEl(tableName) {
+    const clean = String(tableName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (clean.includes('deck')) return document.querySelector('[data-alt="Deck"]');
+    const numMatch = clean.match(/(\d+)/);
+    if (numMatch) {
+      const el = document.querySelector(`[data-alt="T${numMatch[1]}"]`);
+      if (el) return el;
+    }
+    return document.querySelector('[data-alt="T7"]');
+  }
+
+  function updateBookingDetailsCard(item, isDraft = false) {
+    if (!item) return;
+    const gName = item.Name || item['Name '] || item.Guest || 'Guest on Call';
+    const initial = gName && gName !== 'Guest on Call' ? gName.trim()[0].toUpperCase() : '🎙️';
+    const statusBadge = document.getElementById('detStatusBadge');
+
+    document.getElementById('guestAvatarInitial').innerText = initial;
+    document.getElementById('detId').innerText = item.Booking_ID || (isDraft ? 'Live Call' : 'Confirmed');
+    document.getElementById('detTime').innerText = `${item.Day || 'Today'} · ${item.Time || 'Selecting time...'}`;
+    document.getElementById('detGuests').innerText = `${item.Guests || '--'} Guests${item.Occasion ? ` (${item.Occasion})` : ''}`;
+    document.getElementById('detTable').innerText = item.Table || 'Selecting table...';
+    document.getElementById('detName').innerText = gName;
+    document.getElementById('detEmail').innerText = item.Email || (isDraft ? 'Collecting email...' : 'Confirmed via Vapi');
+    document.getElementById('detNotes').innerText = item.Special_Notes || 'Standard Table Setup';
+
+    if (isDraft) {
+      statusBadge.className = 'status-pill-badge collecting';
+      statusBadge.innerText = '⏳ Taking Info & Checking...';
+    } else {
+      statusBadge.className = 'status-pill-badge';
+      statusBadge.innerText = `✓ ${item.Status || 'Confirmed'}`;
+    }
+  }
+
+  function renderDashboard() {
+    document.querySelectorAll('.wood-table').forEach(el => el.classList.remove('booked', 'checking', 'active'));
+    document.querySelectorAll('.table-pill').forEach(p => { p.style.display = 'none'; p.innerText = ''; });
+
+    let activeCount = 0;
+    bookings.forEach((b, idx) => {
+      const status = String(b.Status || b['Status '] || 'Confirmed').trim();
+      if (status === 'Cancelled') return;
+      activeCount++;
+      const el = findTableEl(b.Table);
+      if (el) {
+        const alt = el.getAttribute('data-alt');
+        el.classList.add(idx === bookings.length - 1 ? 'active' : 'booked');
+        const pill = document.getElementById(`pill-${alt}`);
+        if (pill) {
+          pill.style.display = 'inline-block';
+          pill.innerText = `✓ Booked · ${b.Name || b.Guest || 'Guest'}`;
+        }
+      }
+    });
+
+    document.getElementById('bookedCount').innerText = activeCount;
+    document.getElementById('availCount').innerText = Math.max(0, 8 - activeCount);
+
+    if (liveDraft) {
+      updateBookingDetailsCard(liveDraft, true);
+    } else if (bookings.length > 0) {
+      updateBookingDetailsCard(bookings[bookings.length - 1], false);
+    }
+
+    const listItems = [];
+    if (liveDraft) {
+      listItems.push(`
+        <div class="upcoming-item" style="border:1px solid #fcd34d;background:#fffbeb">
+          <div><strong>🕒 ${liveDraft.Time || 'Now'} · ${liveDraft.Guests || '--'}p</strong><div style="color:var(--muted)">${liveDraft.Table || 'Checking...'} · ${liveDraft.Name || 'Caller'}</div></div>
+          <span class="tag-status" style="background:var(--amber-soft);color:var(--amber)">Pending</span>
+        </div>`);
+    }
+    [...bookings].reverse().slice(0, 2).forEach(b => {
+      listItems.push(`
+        <div class="upcoming-item">
+          <div><strong>🕒 ${b.Time || ''} · ${b.Guests || 2}p</strong><div style="color:var(--muted)">${b.Table || ''} · ${b.Name || b.Guest || ''}</div></div>
+          <span class="tag-status" style="background:var(--green-soft);color:var(--green)">Confirmed</span>
+        </div>`);
+    });
+    document.getElementById('upcomingList').innerHTML = listItems.join('');
+
+    document.getElementById('miniSheetBody').innerHTML = [...bookings].reverse().slice(0, 3).map(b => `
+      <tr>
+        <td><strong>${b.Booking_ID || ''}</strong></td>
+        <td>${b.Name || b.Guest || ''}</td>
+        <td>${b.Table || ''}</td>
+        <td>${b.Time || ''}</td>
+      </tr>`).join('');
+  }
+
+  window.syncFromN8n = async () => {
+    try {
+      const res = await fetch(N8N_GET_WEBHOOK_URL);
+      if (!res.ok) return;
+      const data = await res.json();
+      const rows = Array.isArray(data) ? data : (data.bookings || []);
+      bookings = rows.filter(r => r.Booking_ID);
+      renderDashboard();
+    } catch (e) {}
+  };
+
+  vapi.on('call-start', () => {
+    inCall = true;
+    callSeconds = 0;
+    liveDraft = { Name: 'Guest on Call', Day: 'Today', Time: 'Listening...', Guests: '--', Table: 'Checking...' };
+    renderDashboard();
+
+    document.getElementById('callHeaderTitle').innerText = '🟢 Live Call Connected · Naina';
+    document.getElementById('callerDisplay').innerText = 'Speaking with Naina...';
+    document.getElementById('answerBtn').classList.remove('pulsing');
+    timerInterval = setInterval(() => {
+      callSeconds++;
+      const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+      const s = String(callSeconds % 60).padStart(2, '0');
+      document.getElementById('callTimer').innerText = `${m}:${s}`;
+    }, 1000);
+  });
+
+  vapi.on('call-end', () => {
+    inCall = false;
+    liveDraft = null;
+    clearInterval(timerInterval);
+    document.getElementById('callHeaderTitle').innerText = '📞 AI Host Naina · Ready';
+    document.getElementById('callerDisplay').innerText = "Soni's Cafe Front Desk";
+    document.getElementById('answerBtn').classList.add('pulsing');
+    window.syncFromN8n();
+  });
+
+  vapi.on('message', (msg) => {
+    if (msg.type === 'transcript' && msg.transcriptType === 'final') {
+      const who = msg.role === 'assistant' ? 'Naina' : 'Guest';
+      document.getElementById('liveTranscript').innerText = `${who}: "${msg.transcript}"`;
+    }
+    if (msg.type === 'tool-calls' && msg.toolCalls) {
+      msg.toolCalls.forEach(tc => {
+        const fn = tc.function?.name;
+        const args = typeof tc.function?.arguments === 'string'
+          ? JSON.parse(tc.function.arguments)
+          : (tc.function?.arguments || {});
+
+        if (fn === 'check_table') {
+          liveDraft = {
+            Name: args.guest || args.name || (liveDraft?.Name || 'Guest on Call'),
+            Day: args.day || args.date || 'Today',
+            Time: args.time || '--:--',
+            Guests: args.guests || args.party_size || 2,
+            Occasion: args.occasion || 'Casual',
+            Table: args.table || 'Matching best table...',
+            Email: args.email || 'Confirming before mail...',
+            Special_Notes: args.special_notes || 'Checking availability...'
+          };
+          renderDashboard();
+          const el = findTableEl(args.table || 'Table 7');
+          if (el) el.classList.add('checking');
+          document.getElementById('floorSyncBadge').innerText = '🔍 Checking Floor...';
+        }
+
+        if (fn === 'book_table') {
+          liveDraft = null;
+          bookings.push({
+            Booking_ID: `SC-${Math.floor(2045 + Math.random() * 900)}`,
+            Name: args.guest || args.name || 'Guest',
+            Email: args.email || 'sadisoni014@gmail.com',
+            Day: args.day || 'Mon, 28 Dec',
+            Time: args.time || '7:00 PM',
+            Guests: args.guests || 2,
+            Occasion: args.occasion || 'Casual',
+            Table: args.table || 'Table 7',
+            Special_Notes: args.special_notes || 'Standard setup',
+            Status: 'Confirmed'
+          });
+          document.getElementById('floorSyncBadge').innerText = '● Table Booked!';
+          document.getElementById('emailTime').innerText = 'Sent just now';
+          renderDashboard();
+          setTimeout(window.syncFromN8n, 2500);
+        }
+      });
+    }
+  });
+
+  window.startVapiCall = async () => {
+    document.getElementById('liveTranscript').innerText = 'Connecting microphone to Naina...';
+    await vapi.start(VAPI_ASSISTANT_ID);
+  };
+  window.stopVapiCall = () => vapi.stop();
+  window.toggleMute = () => {
+    isMuted = !isMuted;
+    vapi.setMuted(isMuted);
+    document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
+  };
+
+  setInterval(window.syncFromN8n, 3000);
+  window.syncFromN8n();
+</script>
+</body>
+</html>
