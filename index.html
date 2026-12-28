@@ -34,7 +34,7 @@
     overflow: hidden;
     background: linear-gradient(135deg, #dfece6 0%, #eef5f2 50%, #dce9ef 100%);
     color: var(--text);
-    padding: 12px 14px;
+    padding: 10px 14px;
   }
   @media (max-width: 1180px) {
     html, body { height: auto; overflow: auto; }
@@ -42,7 +42,7 @@
 
   .app-shell {
     display: grid;
-    grid-template-columns: 205px 1fr;
+    grid-template-columns: 200px minmax(0, 1fr);
     gap: 14px;
     max-width: 1600px;
     height: 100%;
@@ -87,10 +87,11 @@
   /* Right Main Workspace */
   .workspace {
     display: grid;
-    grid-template-rows: 84px 1fr 176px;
-    gap: 12px;
+    grid-template-rows: 80px minmax(0, 1fr) 168px;
+    gap: 10px;
     height: 100%;
     min-height: 0;
+    min-width: 0;
   }
   @media (max-width: 1180px) { .workspace { grid-template-rows: auto auto auto; height: auto; } }
 
@@ -98,37 +99,70 @@
     background: var(--card-bg);
     border: 1px solid var(--border);
     border-radius: 20px;
-    padding: 12px 16px;
+    padding: 11px 15px;
     box-shadow: var(--shadow);
+    min-width: 0;
   }
 
-  /* TOP ROW */
-  .top-row { display: grid; grid-template-columns: 1.75fr 0.85fr 0.65fr; gap: 12px; }
+  /* TOP ROW — Locked Widths So Transcript Never Stretches Layout */
+  .top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) 235px 185px;
+    gap: 12px;
+    min-width: 0;
+  }
   @media (max-width: 1180px) { .top-row { grid-template-columns: 1fr; } }
 
   .call-banner {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     background: linear-gradient(90deg, #f7fcfa 0%, #eef7fa 100%);
-    padding: 10px 16px;
+    padding: 9px 15px;
+    overflow: hidden;
+    min-width: 0;
   }
-  .caller-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+  .caller-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .caller-text-box {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+  .transcript-line {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    display: block;
+  }
   .naina-photo {
-    width: 50px; height: 50px; border-radius: 15px; flex-shrink: 0;
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
     background: linear-gradient(135deg, #1d6f5c 0%, #0284c7 100%);
     color: #fff; display: grid; place-items: center;
-    font-size: 24px; font-weight: 700; position: relative;
+    font-size: 23px; font-weight: 700; position: relative;
   }
   .online-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--green); border: 2px solid #fff; }
 
-  .call-controls-inline { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .call-controls-inline { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
   .timer-pill {
     font-size: 13px; font-weight: 700;
-    background: var(--forest-nav); color: #d1fae5; padding: 6px 11px; border-radius: 10px;
+    background: var(--forest-nav); color: #d1fae5; padding: 6px 10px; border-radius: 10px;
   }
   .btn-pill {
-    border: none; border-radius: 999px; padding: 9px 15px;
-    font-size: 12.5px; font-weight: 700; color: #fff; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 5px; transition: 0.2s;
+    border: none; border-radius: 999px; padding: 8px 13px;
+    font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 4px; transition: 0.2s;
   }
   .btn-pill:hover { transform: translateY(-1px); }
   .btn-answer { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
@@ -137,16 +171,16 @@
   .btn-answer.pulsing { animation: ringPulse 1.4s infinite; }
   @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
 
-  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 6px; }
+  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 5px; }
   .qa-tile {
     background: var(--card-soft); border: 1px solid var(--border);
-    border-radius: 11px; padding: 7px 6px; text-align: center;
+    border-radius: 11px; padding: 6px 5px; text-align: center;
     font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; transition: 0.2s;
   }
   .qa-tile:hover { background: #dcece5; }
 
   /* MIDDLE ROW */
-  .mid-row { display: grid; grid-template-columns: 1fr 330px; gap: 12px; min-height: 0; }
+  .mid-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; min-height: 0; }
   @media (max-width: 1180px) { .mid-row { grid-template-columns: 1fr; } }
 
   .cafe-interior {
@@ -157,7 +191,7 @@
     background-size: 26px 26px;
     border: 2px solid #2b6e5c;
     border-radius: 20px;
-    padding: 10px 14px;
+    padding: 9px 13px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -165,11 +199,11 @@
   }
   .cafe-header-bar {
     background: linear-gradient(180deg, #163a30 0%, #0e2720 100%);
-    color: #ecfdf5; border-radius: 12px; padding: 7px 14px;
+    color: #ecfdf5; border-radius: 12px; padding: 6px 14px;
     display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 9px; border: 1px solid #3c8c76;
+    margin-bottom: 8px; border: 1px solid #3c8c76;
   }
-  .kpi-chips { display: flex; gap: 8px; }
+  .kpi-chips { display: flex; gap: 7px; }
   .kpi-chip {
     background: rgba(255,255,255,0.12); padding: 3px 10px; border-radius: 999px;
     font-size: 11.5px; font-weight: 600;
@@ -179,7 +213,7 @@
     display: grid;
     grid-template-columns: 1fr 1fr 1.15fr 145px;
     grid-template-rows: repeat(3, 1fr);
-    gap: 10px;
+    gap: 9px;
     flex: 1;
     min-height: 0;
   }
@@ -188,7 +222,7 @@
     border: 1.5px dashed #7fb3a2;
     border-radius: 14px;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; padding: 6px;
+    position: relative; padding: 5px;
   }
   .zone-caption {
     position: absolute; bottom: 4px;
@@ -220,90 +254,111 @@
   }
   .wood-table small { font-size: 9.5px; font-weight: 600; font-style: italic; opacity: 0.9; }
 
-  .sz-2-round { width: 54px; height: 54px; border-radius: 50%; font-size: 12.5px; }
-  .sz-2-sq { width: 52px; height: 50px; border-radius: 11px; font-size: 12.5px; }
-  .sz-4-med { width: 74px; height: 52px; border-radius: 12px; font-size: 13px; }
-  .sz-6-long { width: 118px; height: 52px; border-radius: 13px; font-size: 13.5px; }
-  .sz-8-xl { width: 78px; height: 195px; border-radius: 15px; font-size: 14px; }
+  .sz-2-round { width: 52px; height: 52px; border-radius: 50%; font-size: 12px; }
+  .sz-2-sq { width: 50px; height: 48px; border-radius: 11px; font-size: 12px; }
+  .sz-4-med { width: 72px; height: 50px; border-radius: 12px; font-size: 12.5px; }
+  .sz-6-long { width: 116px; height: 50px; border-radius: 13px; font-size: 13px; }
+  .sz-8-xl { width: 76px; height: 185px; border-radius: 15px; font-size: 14px; }
 
   .wood-table.booked {
-    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
-    border: 2px solid #881337; color: #ffffff;
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
+    border: 2px solid #881337 !important;
+    color: #ffffff !important;
   }
   .wood-table.checking {
-    background: #7dd3fc; border: 2px dashed #0369a1; color: #0c4a6e; transform: scale(1.06);
+    background: #7dd3fc !important;
+    border: 2px dashed #0369a1 !important;
+    color: #0c4a6e !important;
+    transform: scale(1.06);
   }
   @keyframes bookedGlow {
-    0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.6); }
-    70% { box-shadow: 0 0 0 10px rgba(225, 29, 72, 0); }
+    0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65); }
+    70% { box-shadow: 0 0 0 11px rgba(225, 29, 72, 0); }
     100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
   }
   .wood-table.active {
-    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
-    border: 2.5px solid #ffffff; color: #ffffff;
-    transform: scale(1.07); animation: bookedGlow 1.6s infinite;
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
+    border: 2.5px solid #ffffff !important;
+    color: #ffffff !important;
+    transform: scale(1.06);
+    animation: bookedGlow 1.6s infinite;
   }
   .table-pill {
-    margin-top: 9px; font-size: 9.5px; font-weight: 700;
+    margin-top: 8px; font-size: 9px; font-weight: 700;
     padding: 2px 8px; border-radius: 999px;
     background: #9f1239; color: #fff; white-space: nowrap; z-index: 3;
   }
 
-  .cafe-bottom-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 0 4px; }
+  .cafe-bottom-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding: 0 4px; }
   .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
   .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255,255,255,0.88); padding: 3px 11px; border-radius: 999px; }
 
-  /* RIGHT COLUMN */
-  .right-stack { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  /* RIGHT COLUMN — Compact Fit So Booking Details + Upcoming Both Show Completely */
+  .right-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 0;
+    height: 100%;
+  }
   .booking-details-card {
     background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
-    border: 1.5px solid #b8d8cb; border-radius: 20px; padding: 13px 15px; box-shadow: var(--shadow);
+    border: 1.5px solid #b8d8cb;
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
   }
-  .bd-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
-  .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .bd-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
   .guest-avatar-circle {
-    width: 52px; height: 52px; border-radius: 50%; flex-shrink: 0;
+    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
     background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
     color: #ffffff; display: grid; place-items: center;
-    font-size: 22px; font-weight: 700;
-    border: 2.5px solid #ffffff; box-shadow: 0 5px 14px rgba(16, 185, 129, 0.25);
+    font-size: 20px; font-weight: 700;
+    border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
   }
-  .detail-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; margin-bottom: 5px; color: var(--text); font-weight: 600; }
+  .detail-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 3px; color: var(--text); font-weight: 600; }
   .status-pill-badge {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin: 4px 0 8px 0;
+    padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin: 2px 0 5px 0;
     background: var(--green-soft); color: var(--green);
   }
   .status-pill-badge.collecting { background: var(--amber-soft); color: var(--amber); }
 
   .upcoming-card {
-    background: var(--card-bg); border: 1px solid var(--border);
-    border-radius: 20px; padding: 11px 14px; box-shadow: var(--shadow);
-    flex: 1; overflow: hidden;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 9px 13px;
+    box-shadow: var(--shadow);
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
   }
   .upcoming-item {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 9px; border-radius: 10px; background: var(--card-soft);
-    margin-bottom: 6px; font-size: 12px;
+    padding: 5px 9px; border-radius: 10px; background: var(--card-soft);
+    margin-bottom: 5px; font-size: 11.5px;
   }
-  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10.5px; }
+  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
 
   /* BOTTOM ROW */
   .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
   @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
 
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 6px; }
-  .cal-day { padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted); }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 5px; }
+  .cal-day { padding: 3.5px 0; border-radius: 7px; font-weight: 600; color: var(--muted); }
   .cal-day.today { background: var(--coral); color: #fff; font-weight: 700; }
   .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
 
-  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
-  .mini-sheet th, .mini-sheet td { padding: 4.5px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 5px; }
+  .mini-sheet th, .mini-sheet td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; }
   .mini-sheet th { background: var(--green-soft); color: var(--green); font-weight: 700; }
 
   .email-row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px;
+    padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px;
   }
 </style>
 </head>
@@ -343,10 +398,10 @@
       <div class="card call-banner">
         <div class="caller-info">
           <div class="naina-photo">N<span class="online-dot"></span></div>
-          <div style="min-width:0">
-            <div style="font-size:12px;font-weight:700;color:var(--muted)" id="callHeaderTitle">📞 AI Host Naina · Ready</div>
-            <div style="font-size:17.5px;font-weight:700;color:var(--text)" id="callerDisplay">Soni's Cafe Front Desk</div>
-            <div style="font-size:12px;font-style:italic;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" id="liveTranscript">Click Answer to speak with Naina & book a table</div>
+          <div class="caller-text-box">
+            <div style="font-size:11.5px;font-weight:700;color:var(--muted)" id="callHeaderTitle">📞 AI Host Naina · Ready</div>
+            <div style="font-size:17px;font-weight:700;color:var(--text)" id="callerDisplay">Soni's Cafe Front Desk</div>
+            <span class="transcript-line" id="liveTranscript">Click Answer to speak with Naina & book a table</span>
           </div>
         </div>
         <div class="call-controls-inline">
@@ -367,7 +422,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">03:42 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">08:26 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -488,7 +543,7 @@
       <div class="right-stack">
         <div class="booking-details-card">
           <div class="bd-header">
-            <strong style="font-size:15.5px">Booking Details</strong>
+            <strong style="font-size:15px">Booking Details</strong>
             <span style="font-size:11.5px;color:var(--teal-accent);font-weight:700" id="detId">Live Desk</span>
           </div>
 
@@ -509,8 +564,8 @@
         </div>
 
         <div class="upcoming-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <strong style="font-size:14px">Upcoming Bookings</strong>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+            <strong style="font-size:13.5px">Upcoming Bookings</strong>
             <span style="font-size:11px;color:var(--green);font-weight:700">Live ●</span>
           </div>
           <div id="upcomingList"></div>
@@ -525,7 +580,7 @@
           <strong style="font-size:14px">Calendar</strong>
           <span style="font-size:11px;color:var(--teal-accent);font-weight:700">Dec 2026</span>
         </div>
-        <div style="text-align:center;font-size:12px;font-weight:700;margin-top:4px">December 2026</div>
+        <div style="text-align:center;font-size:11.5px;font-weight:700;margin-top:3px">December 2026</div>
         <div class="cal-grid">
           <div style="font-size:10px;color:var(--muted)">Su</div><div style="font-size:10px;color:var(--muted)">Mo</div><div style="font-size:10px;color:var(--muted)">Tu</div><div style="font-size:10px;color:var(--muted)">We</div><div style="font-size:10px;color:var(--muted)">Th</div><div style="font-size:10px;color:var(--muted)">Fr</div><div style="font-size:10px;color:var(--muted)">Sa</div>
           <div class="cal-day">27</div><div class="cal-day today">28</div><div class="cal-day has-b">29</div><div class="cal-day">30</div><div class="cal-day">31</div><div class="cal-day">1</div><div class="cal-day">2</div>
@@ -561,7 +616,6 @@
   // Safe URL builders so paths never truncate on copy-paste
   const vapiSdkUrl = ["https:/", "esm.sh", "@vapi-ai", "web"].join("/");
   const N8N_GET_WEBHOOK_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
-
 
   const VAPI_PUBLIC_KEY   = "a821deed-229d-480b-b64f-f27a20345e3a";
   const VAPI_ASSISTANT_ID = "37d7ec52-c494-454b-808d-392ffab2d0f2";
@@ -674,14 +728,35 @@
       </tr>`).join('');
   }
 
+  function resetCallUI() {
+    inCall = false;
+    liveDraft = null;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    callSeconds = 0;
+    document.getElementById('callTimer').innerText = '00:00';
+    document.getElementById('callHeaderTitle').innerText = '📞 AI Host Naina · Ready';
+    document.getElementById('callerDisplay').innerText = "Soni's Cafe Front Desk";
+    document.getElementById('liveTranscript').innerText = 'Click Answer to speak with Naina & book a table';
+    document.getElementById('answerBtn').classList.add('pulsing');
+    isMuted = false;
+    document.getElementById('muteBtn').innerHTML = '🔇 Mute';
+    renderDashboard();
+  }
+
   window.syncFromN8n = async () => {
     try {
       const res = await fetch(N8N_GET_WEBHOOK_URL);
       if (!res.ok) return;
       const data = await res.json();
       const rows = Array.isArray(data) ? data : (data.bookings || []);
-      bookings = rows.filter(r => r.Booking_ID);
-      renderDashboard();
+      const validRows = rows.filter(r => r.Booking_ID);
+      if (validRows.length > 0) {
+        bookings = validRows;
+        renderDashboard();
+      }
     } catch (e) {}
   };
 
@@ -694,6 +769,7 @@
     document.getElementById('callHeaderTitle').innerText = '🟢 Live Call Connected · Naina';
     document.getElementById('callerDisplay').innerText = 'Speaking with Naina...';
     document.getElementById('answerBtn').classList.remove('pulsing');
+    if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(() => {
       callSeconds++;
       const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
@@ -703,12 +779,7 @@
   });
 
   vapi.on('call-end', () => {
-    inCall = false;
-    liveDraft = null;
-    clearInterval(timerInterval);
-    document.getElementById('callHeaderTitle').innerText = '📞 AI Host Naina · Ready';
-    document.getElementById('callerDisplay').innerText = "Soni's Cafe Front Desk";
-    document.getElementById('answerBtn').classList.add('pulsing');
+    resetCallUI();
     window.syncFromN8n();
   });
 
@@ -768,14 +839,17 @@
     document.getElementById('liveTranscript').innerText = 'Connecting microphone to Naina...';
     await vapi.start(VAPI_ASSISTANT_ID);
   };
-  window.stopVapiCall = () => vapi.stop();
+  window.stopVapiCall = () => {
+    try { vapi.stop(); } catch (e) {}
+    resetCallUI();
+    window.syncFromN8n();
+  };
   window.toggleMute = () => {
     isMuted = !isMuted;
     vapi.setMuted(isMuted);
     document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
   };
 
-  // Sync once on page load (no background polling loop)
   window.syncFromN8n();
 </script>
 </body>
