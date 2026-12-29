@@ -16,6 +16,7 @@ module.exports = async function handler(req, res) {
   ].join("/");
 
   try {
+    
     const response = await fetch(endpoint, {
       method: "GET",
       headers: { "xi-api-key": apiKey }
