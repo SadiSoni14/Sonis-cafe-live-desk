@@ -6,14 +6,20 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: "Missing ELEVENLABS_API_KEY in Vercel" });
   }
 
+  const endpoint = [
+    "https:/",
+    "api.elevenlabs.io",
+    "v1",
+    "convai",
+    "conversation",
+    `get-signed-url?agent_id=${AGENT_ID}`
+  ].join("/");
+
   try {
-    const response = await fetch(
-      `https://elevenlabs.io{AGENT_ID}`,
-      {
-        method: "GET",
-        headers: { "xi-api-key": apiKey }
-      }
-    );
+    const response = await fetch(endpoint, {
+      method: "GET",
+      headers: { "xi-api-key": apiKey }
+    });
     const data = await response.json();
     if (!response.ok) {
       return res.status(response.status).json({ error: data.detail?.message || JSON.stringify(data) });
