@@ -4,1032 +4,603 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Soni's Cafe · Botanical Sage & Coastal Desk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
-<link rel="preconnect" href="https://googleapis.com">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-  :root {
-    --forest-nav: #133128;
-    --forest-deep: #0c221b;
-    --card-bg: #fcfefd;
-    --card-soft: #f0f6f3;
-    --border: #cfe0d7;
-    --teal-accent: #1d6f5c;
-    --green: #1f8a5b;
-    --green-soft: #dff4ea;
-    --coral: #e04f5f;
-    --sky: #0284c7;
-    --sky-soft: #e0f2fe;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --text: #132620;
-    --muted: #556e65;
-    --shadow: 0 10px 26px rgba(19, 49, 40, 0.08);
-  }
-  * { box-sizing: border-box; font-family: 'Playfair Display', Georgia, serif; }
-  .sans-num { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
-
-  html, body {
-    margin: 0;
-    height: 100vh;
-    overflow: hidden;
-    background: linear-gradient(135deg, #dfece6 0%, #eef5f2 50%, #dce9ef 100%);
-    color: var(--text);
-    padding: 10px 14px;
-  }
-  @media (max-width: 1180px) {
-    html, body { height: auto; overflow: auto; }
-  }
-
-  .app-shell {
-    display: grid;
-    grid-template-columns: 200px minmax(0, 1fr);
-    gap: 14px;
-    max-width: 1600px;
-    height: 100%;
-    margin: 0 auto;
-  }
-  @media (max-width: 1180px) { .app-shell { grid-template-columns: 1fr; height: auto; } }
-
-  /* Left Botanical Forest Sidebar */
-  .sidebar {
-    background: linear-gradient(180deg, var(--forest-nav) 0%, var(--forest-deep) 100%);
-    color: #eaf4f0;
-    border-radius: 24px;
-    padding: 18px 14px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 14px 32px rgba(12, 34, 27, 0.22);
-    height: 100%;
-  }
-  .brand-lockup { text-align: center; padding-bottom: 14px; border-bottom: 1px solid rgba(255,255,255,0.12); }
-  .brand-heart { color: #7dd3fc; font-size: 18px; }
-  .brand-name { font-size: 29px; font-weight: 700; line-height: 1.05; color: #ffffff; letter-spacing: 0.3px; }
-  .brand-tagline { font-size: 11px; font-style: italic; letter-spacing: 0.6px; color: #a7c7bc; margin-top: 5px; }
-
-  .nav-list { display: flex; flex-direction: column; gap: 6px; margin: 14px 0; }
-  .nav-item {
-    display: flex; align-items: center; gap: 10px;
-    padding: 10px 14px; border-radius: 12px;
-    font-size: 14px; font-weight: 600; color: #c4ddd4;
-    cursor: pointer; transition: 0.2s;
-  }
-  .nav-item:hover { background: rgba(255,255,255,0.09); color: #ffffff; }
-  .nav-item.active {
-    background: linear-gradient(90deg, #d1fae5 0%, #bae6fd 100%);
-    color: #0c221b; font-weight: 700;
-  }
-
-  .sidebar-footer { text-align: center; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.12); }
-  .quote-script { font-style: italic; font-size: 17px; color: #d1fae5; line-height: 1.2; }
-  .latte-art { font-size: 32px; margin-top: 6px; }
-
-  /* Right Main Workspace */
-  .workspace {
-    display: grid;
-    grid-template-rows: 80px minmax(0, 1fr) 168px;
-    gap: 10px;
-    height: 100%;
-    min-height: 0;
-    min-width: 0;
-  }
-  @media (max-width: 1180px) { .workspace { grid-template-rows: auto auto auto; height: auto; } }
-
-  .card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 11px 15px;
-    box-shadow: var(--shadow);
-    min-width: 0;
-  }
-
-  /* TOP ROW */
-  .top-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.75fr) 235px 185px;
-    gap: 12px;
-    min-width: 0;
-  }
-  @media (max-width: 1180px) { .top-row { grid-template-columns: 1fr; } }
-
-  .call-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    background: linear-gradient(90deg, #f7fcfa 0%, #eef7fa 100%);
-    padding: 9px 15px;
-    overflow: hidden;
-    min-width: 0;
-  }
-  .caller-info {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-  }
-  .caller-text-box {
-    min-width: 0;
-    flex: 1 1 auto;
-    overflow: hidden;
-  }
-  .transcript-line {
-    font-size: 12px;
-    font-style: italic;
-    color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    max-width: 100%;
-    display: block;
-  }
-  .naina-photo {
-    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
-    background: linear-gradient(135deg, #1d6f5c 0%, #0284c7 100%);
-    color: #fff; display: grid; place-items: center;
-    font-size: 23px; font-weight: 700; position: relative;
-  }
-  .online-dot { position: absolute; bottom: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--green); border: 2px solid #fff; }
-
-  .call-controls-inline { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
-  .timer-pill {
-    font-size: 13px; font-weight: 700;
-    background: var(--forest-nav); color: #d1fae5; padding: 6px 10px; border-radius: 10px;
-  }
-  .btn-pill {
-    border: none; border-radius: 999px; padding: 8px 13px;
-    font-size: 12px; font-weight: 700; color: #fff; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 4px; transition: 0.2s;
-  }
-  .btn-pill:hover { transform: translateY(-1px); }
-  .btn-answer { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
-  .btn-mute { background: #334155; }
-  .btn-decline { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
-  .btn-answer.pulsing { animation: ringPulse 1.4s infinite; }
-  @keyframes ringPulse { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,0.55); } 70% { box-shadow: 0 0 0 10px rgba(16,185,129,0); } 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0); } }
-
-  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 5px; }
-  .qa-tile {
-    background: var(--card-soft); border: 1px solid var(--border);
-    border-radius: 11px; padding: 6px 5px; text-align: center;
-    font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; transition: 0.2s;
-  }
-  .qa-tile:hover { background: #dcece5; }
-
-  /* MIDDLE ROW */
-  .mid-row { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; min-height: 0; }
-  @media (max-width: 1180px) { .mid-row { grid-template-columns: 1fr; } }
-
-  .cafe-interior {
-    background:
-      linear-gradient(rgba(29, 111, 92, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(29, 111, 92, 0.06) 1px, transparent 1px),
-      linear-gradient(180deg, #e8f3ee 0%, #dcebe5 100%);
-    background-size: 26px 26px;
-    border: 2px solid #2b6e5c;
-    border-radius: 20px;
-    padding: 9px 13px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 0;
-  }
-  .cafe-header-bar {
-    background: linear-gradient(180deg, #163a30 0%, #0e2720 100%);
-    color: #ecfdf5; border-radius: 12px; padding: 6px 14px;
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 8px; border: 1px solid #3c8c76;
-  }
-  .kpi-chips { display: flex; gap: 7px; }
-  .kpi-chip {
-    background: rgba(255,255,255,0.12); padding: 3px 10px; border-radius: 999px;
-    font-size: 11.5px; font-weight: 600;
-  }
-
-  .real-cafe-layout {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1.15fr 145px;
-    grid-template-rows: repeat(3, 1fr);
-    gap: 9px;
-    flex: 1;
-    min-height: 0;
-  }
-  .room-zone {
-    background: rgba(255, 255, 255, 0.76);
-    border: 1.5px dashed #7fb3a2;
-    border-radius: 14px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative; padding: 5px;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .room-zone:hover { background: rgba(255, 255, 255, 0.96); border-color: #1d6f5c; }
-  .zone-caption {
-    position: absolute; bottom: 4px;
-    font-size: 9.5px; font-weight: 700; letter-spacing: 0.4px;
-    color: #1d5748;
-    background: rgba(232, 245, 240, 0.95); padding: 1.5px 9px; border-radius: 999px;
-  }
-
-  .outdoor-deck {
-    grid-column: 4; grid-row: 1 / span 3;
-    background: linear-gradient(180deg, #d1fae5 0%, #bae6fd 100%);
-    border: 2px solid #2b6e5c; border-radius: 16px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    position: relative;
-    cursor: pointer;
-  }
-
-  .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
-  .chair-dot { position: absolute; background: #274c43; border: 1px solid #132620; border-radius: 3px; z-index: 1; }
-  .ch-l { width: 8px; height: 16px; left: -10px; }
-  .ch-r { width: 8px; height: 16px; right: -10px; }
-  .ch-t { width: 16px; height: 8px; top: -10px; }
-  .ch-b { width: 16px; height: 8px; bottom: -10px; }
-
-  .wood-table {
-    position: relative; z-index: 2;
-    background: #86efac; border: 2px solid #15803d; color: #052e16;
-    font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    box-shadow: 0 4px 10px rgba(19, 49, 40, 0.14); transition: all 0.25s ease; text-align: center;
-  }
-  .wood-table small { font-size: 9.5px; font-weight: 600; font-style: italic; opacity: 0.9; }
-
-  .sz-2-round { width: 52px; height: 52px; border-radius: 50%; font-size: 12px; }
-  .sz-2-sq { width: 50px; height: 48px; border-radius: 11px; font-size: 12px; }
-  .sz-4-med { width: 72px; height: 50px; border-radius: 12px; font-size: 12.5px; }
-  .sz-6-long { width: 116px; height: 50px; border-radius: 13px; font-size: 13px; }
-  .sz-8-xl { width: 76px; height: 185px; border-radius: 15px; font-size: 14px; }
-
-  .wood-table.booked {
-    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
-    border: 2.5px solid #881337 !important;
-    color: #ffffff !important;
-  }
-  .wood-table.checking {
-    background: #7dd3fc !important;
-    border: 2px dashed #0369a1 !important;
-    color: #0c4a6e !important;
-    transform: scale(1.06);
-  }
-  @keyframes bookedGlow {
-    0% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.65); }
-    70% { box-shadow: 0 0 0 11px rgba(225, 29, 72, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0); }
-  }
-  .wood-table.active {
-    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%) !important;
-    border: 2.5px solid #ffffff !important;
-    color: #ffffff !important;
-    transform: scale(1.06);
-    animation: bookedGlow 1.6s infinite;
-  }
-  .table-pill {
-    margin-top: 8px; font-size: 9px; font-weight: 700;
-    padding: 2px 8px; border-radius: 999px;
-    background: #9f1239; color: #fff; white-space: nowrap; z-index: 3;
-  }
-
-  #tableHoverTooltip {
-    position: fixed;
-    z-index: 9999;
-    pointer-events: none;
-    display: none;
-    min-width: 220px;
-    max-width: 270px;
-    background: linear-gradient(180deg, #133128 0%, #0c221b 100%);
-    color: #ecfdf5;
-    border: 1.5px solid #6ee7b7;
-    border-radius: 14px;
-    padding: 11px 14px;
-    box-shadow: 0 16px 36px rgba(12, 34, 27, 0.35);
-    font-size: 12px;
-    line-height: 1.45;
-  }
-  #tableHoverTooltip .tt-title {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #a7f3d0;
-    border-bottom: 1px solid rgba(255,255,255,0.15);
-    padding-bottom: 5px;
-    margin-bottom: 6px;
-    display: flex;
-    justify-content: space-between;
-  }
-  #tableHoverTooltip .tt-row { margin-bottom: 3px; color: #e2e8f0; }
-
-  .cafe-bottom-strip { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; padding: 0 4px; }
-  .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
-  .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255,255,255,0.88); padding: 3px 11px; border-radius: 999px; }
-
-  /* RIGHT COLUMN */
-  .right-stack {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-height: 0;
-    height: 100%;
-  }
-  .booking-details-card {
-    background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
-    border: 1.5px solid #b8d8cb;
-    border-radius: 18px;
-    padding: 10px 14px;
-    box-shadow: var(--shadow);
-    flex-shrink: 0;
-  }
-  .bd-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-  .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .guest-avatar-circle {
-    width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
-    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
-    color: #ffffff; display: grid; place-items: center;
-    font-size: 20px; font-weight: 700;
-    border: 2px solid #ffffff; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
-  }
-  .detail-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 3px; color: var(--text); font-weight: 600; }
-  .status-pill-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 3px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; margin: 2px 0 5px 0;
-    background: var(--green-soft); color: var(--green);
-  }
-  .status-pill-badge.collecting { background: var(--amber-soft); color: var(--amber); }
-
-  .upcoming-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 9px 13px;
-    box-shadow: var(--shadow);
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow: hidden;
-  }
-  .upcoming-item {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 5px 9px; border-radius: 10px; background: var(--card-soft);
-    margin-bottom: 5px; font-size: 11.5px; cursor: pointer;
-  }
-  .upcoming-item:hover { background: #dcece5; }
-  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
-
-  /* BOTTOM ROW */
-  .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
-  @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
-
-  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 5px; }
-  .cal-day {
-    padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted);
-    cursor: pointer; transition: 0.15s; border: 1.5px solid transparent;
-  }
-  .cal-day:hover { background: #e2f1eb; color: var(--text); }
-  .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
-  .cal-day.selected { background: var(--coral) !important; color: #ffffff !important; font-weight: 700; }
-
-  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 5px; }
-  .mini-sheet th, .mini-sheet td { padding: 4px 6px; border-bottom: 1px solid var(--border); text-align: left; }
-  .mini-sheet th { background: var(--green-soft); color: var(--green); font-weight: 700; }
-
-  .email-row {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px;
-  }
+  :root { --forest-nav:#133128; --forest-deep:#0c221b; --card-bg:#fcfefd; --card-soft:#f0f6f3; --border:#cfe0d7; --teal-accent:#1d6f5c; --green:#1f8a5b; --green-soft:#dff4ea; --coral:#e04f5f; --sky:#0284c7; --sky-soft:#e0f2fe; --amber:#d97706; --amber-soft:#fef3c7; --text:#132620; --muted:#556e65; --shadow:0 10px 26px rgba(19,49,40,.08); }
+  * { box-sizing:border-box; font-family:'Playfair Display',Georgia,serif; }
+  .sans-num { font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-variant-numeric:tabular-nums; }
+  html, body { margin:0; height:100vh; overflow:hidden; background:linear-gradient(135deg,#dfece6 0%,#eef5f2 50%,#dce9ef 100%); color:var(--text); padding:10px 14px; }
+  @media (max-width:1180px){ html,body{ height:auto; overflow:auto; } }
+  .app-shell { display:grid; grid-template-columns:200px minmax(0,1fr); gap:14px; max-width:1600px; height:100%; margin:0 auto; }
+  @media (max-width:1180px){ .app-shell{ grid-template-columns:1fr; height:auto; } }
+  .sidebar { background:linear-gradient(180deg,var(--forest-nav) 0%,var(--forest-deep) 100%); color:#eaf4f0; border-radius:24px; padding:18px 14px; display:flex; flex-direction:column; justify-content:space-between; box-shadow:0 14px 32px rgba(12,34,27,.22); height:100%; }
+  .brand-lockup { text-align:center; padding-bottom:14px; border-bottom:1px solid rgba(255,255,255,.12); }
+  .brand-name { font-size:29px; font-weight:700; line-height:1.05; color:#fff; }
+  .brand-tagline { font-size:11px; font-style:italic; color:#a7c7bc; margin-top:5px; }
+  .nav-list { display:flex; flex-direction:column; gap:6px; margin:14px 0; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:10px 14px; border-radius:12px; font-size:14px; font-weight:600; color:#c4ddd4; cursor:pointer; transition:.2s; }
+  .nav-item:hover { background:rgba(255,255,255,.09); color:#fff; }
+  .nav-item.active { background:linear-gradient(90deg,#d1fae5 0%,#bae6fd 100%); color:#0c221b; font-weight:700; }
+  .sidebar-footer { text-align:center; padding-top:12px; border-top:1px solid rgba(255,255,255,.12); }
+  .workspace { display:grid; grid-template-rows:80px minmax(0,1fr); gap:10px; height:100%; min-height:0; min-width:0; }
+  .card { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:11px 15px; box-shadow:var(--shadow); min-width:0; }
+  .top-row { display:grid; grid-template-columns:minmax(0,1.75fr) 235px 185px; gap:12px; min-width:0; }
+  @media (max-width:1180px){ .top-row{ grid-template-columns:1fr; } }
+  .call-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(90deg,#f7fcfa 0%,#eef7fa 100%); padding:9px 15px; overflow:hidden; }
+  .caller-info { display:flex; align-items:center; gap:11px; min-width:0; flex:1 1 auto; overflow:hidden; }
+  .caller-text-box { min-width:0; flex:1 1 auto; overflow:hidden; }
+  .transcript-line { font-size:12px; font-style:italic; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block; }
+  .naina-photo { width:48px; height:48px; border-radius:14px; flex-shrink:0; background:linear-gradient(135deg,#1d6f5c 0%,#0284c7 100%); color:#fff; display:grid; place-items:center; font-size:23px; font-weight:700; position:relative; }
+  .online-dot { position:absolute; bottom:-2px; right:-2px; width:12px; height:12px; border-radius:50%; background:var(--green); border:2px solid #fff; }
+  .call-controls-inline { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+  .timer-pill { font-size:13px; font-weight:700; background:var(--forest-nav); color:#d1fae5; padding:6px 10px; border-radius:10px; }
+  .btn-pill { border:none; border-radius:999px; padding:8px 13px; font-size:12px; font-weight:700; color:#fff; cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+  .btn-answer { background:linear-gradient(135deg,#10b981 0%,#047857 100%); }
+  .btn-mute { background:#334155; }
+  .btn-decline { background:linear-gradient(135deg,#f43f5e 0%,#be123c 100%); }
+  .btn-answer.pulsing { animation:ringPulse 1.4s infinite; }
+  @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)} 70%{box-shadow:0 0 0 10px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
+  .qa-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:5px; }
+  .qa-tile { background:var(--card-soft); border:1px solid var(--border); border-radius:11px; padding:6px 5px; text-align:center; font-size:12px; font-weight:700; cursor:pointer; }
+  .tab-view { display:none; height:100%; min-height:0; }
+  .tab-view.active { display:grid; }
+  #view-dashboard { grid-template-rows:minmax(0,1fr) 168px; gap:10px; }
+  .mid-row { display:grid; grid-template-columns:minmax(0,1fr) 330px; gap:12px; min-height:0; }
+  @media (max-width:1180px){ .mid-row{ grid-template-columns:1fr; } }
+  .cafe-interior { background:linear-gradient(rgba(29,111,92,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(29,111,92,.06) 1px,transparent 1px),linear-gradient(180deg,#e8f3ee 0%,#dcebe5 100%); background-size:26px 26px; border:2px solid #2b6e5c; border-radius:20px; padding:9px 13px; display:flex; flex-direction:column; justify-content:space-between; min-height:0; }
+  .cafe-header-bar { background:linear-gradient(180deg,#163a30 0%,#0e2720 100%); color:#ecfdf5; border-radius:12px; padding:6px 14px; display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border:1px solid #3c8c76; }
+  .kpi-chips { display:flex; gap:7px; }
+  .kpi-chip { background:rgba(255,255,255,.12); padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:600; }
+  .real-cafe-layout { display:grid; grid-template-columns:1fr 1fr 1.15fr 145px; grid-template-rows:repeat(3,1fr); gap:9px; flex:1; min-height:0; }
+  .room-zone { background:rgba(255,255,255,.76); border:1.5px dashed #7fb3a2; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; padding:5px; cursor:pointer; }
+  .zone-caption { position:absolute; bottom:4px; font-size:9.5px; font-weight:700; color:#1d5748; background:rgba(232,245,240,.95); padding:1.5px 9px; border-radius:999px; }
+  .outdoor-deck { grid-column:4; grid-row:1/span 3; background:linear-gradient(180deg,#d1fae5 0%,#bae6fd 100%); border:2px solid #2b6e5c; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; cursor:pointer; }
+  .furniture-set { position:relative; display:flex; align-items:center; justify-content:center; }
+  .chair-dot { position:absolute; background:#274c43; border:1px solid #132620; border-radius:3px; z-index:1; }
+  .ch-l{width:8px;height:16px;left:-10px} .ch-r{width:8px;height:16px;right:-10px} .ch-t{width:16px;height:8px;top:-10px} .ch-b{width:16px;height:8px;bottom:-10px}
+  .wood-table { position:relative; z-index:2; background:#86efac; border:2px solid #15803d; color:#052e16; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(19,49,40,.14); transition:.25s; text-align:center; }
+  .wood-table small { font-size:9.5px; font-weight:600; font-style:italic; }
+  .sz-2-round{width:52px;height:52px;border-radius:50%;font-size:12px} .sz-2-sq{width:50px;height:48px;border-radius:11px;font-size:12px} .sz-4-med{width:72px;height:50px;border-radius:12px;font-size:12.5px} .sz-6-long{width:116px;height:50px;border-radius:13px;font-size:13px} .sz-8-xl{width:76px;height:185px;border-radius:15px;font-size:14px}
+  .wood-table.booked, .wood-table.active { background:linear-gradient(135deg,#fb7185 0%,#e11d48 100%)!important; border:2.5px solid #881337!important; color:#fff!important; }
+  .table-pill { margin-top:8px; font-size:9px; font-weight:700; padding:2px 8px; border-radius:999px; background:#9f1239; color:#fff; white-space:nowrap; z-index:3; }
+  #tableHoverTooltip { position:fixed; z-index:9999; pointer-events:none; display:none; min-width:220px; background:linear-gradient(180deg,#133128 0%,#0c221b 100%); color:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:14px; padding:11px 14px; box-shadow:0 16px 36px rgba(12,34,27,.35); font-size:12px; line-height:1.45; }
+  .cafe-bottom-strip { display:flex; justify-content:space-between; align-items:center; margin-top:7px; padding:0 4px; }
+  .entrance-bar { background:#133128; color:#ecfdf5; font-size:11px; font-weight:700; padding:4px 18px; border-radius:999px; border:1px solid #3c8c76; }
+  .decor-pill { font-size:10.5px; font-weight:600; color:#133128; background:rgba(255,255,255,.88); padding:3px 11px; border-radius:999px; }
+  .right-stack { display:flex; flex-direction:column; gap:8px; min-height:0; height:100%; }
+  .booking-details-card { background:linear-gradient(180deg,#f7fcfa 0%,#eef7f3 100%); border:1.5px solid #b8d8cb; border-radius:18px; padding:10px 14px; box-shadow:var(--shadow); flex-shrink:0; }
+  .bd-header, .bd-body { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .guest-avatar-circle { width:44px; height:44px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,#0ea5e9 0%,#10b981 100%); color:#fff; display:grid; place-items:center; font-size:20px; font-weight:700; border:2px solid #fff; }
+  .detail-row { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:3px; font-weight:600; }
+  .status-pill-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 11px; border-radius:999px; font-size:11.5px; font-weight:700; margin:2px 0 5px 0; background:var(--green-soft); color:var(--green); }
+  .status-pill-badge.collecting { background:var(--amber-soft); color:var(--amber); }
+  .upcoming-card { background:var(--card-bg); border:1px solid var(--border); border-radius:18px; padding:9px 13px; box-shadow:var(--shadow); flex:1 1 auto; min-height:0; overflow-y:auto; }
+  .upcoming-item { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:10px; background:var(--card-soft); margin-bottom:5px; font-size:11.5px; cursor:pointer; }
+  .tag-status { padding:2px 8px; border-radius:7px; font-weight:700; font-size:10px; }
+  .bot-row { display:grid; grid-template-columns:1fr 1.35fr 1.15fr; gap:12px; }
+  @media (max-width:1180px){ .bot-row{ grid-template-columns:1fr; } }
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:11px; margin-top:5px; }
+  .cal-day { padding:4px 0; border-radius:7px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .cal-day.has-b { background:var(--sky-soft); color:var(--sky); font-weight:700; }
+  .cal-day.selected { background:var(--coral)!important; color:#fff!important; font-weight:700; }
+  .mini-sheet, .full-ledger-table { width:100%; border-collapse:collapse; font-size:11.5px; margin-top:5px; }
+  .mini-sheet th, .mini-sheet td, .full-ledger-table th, .full-ledger-table td { padding:5px 7px; border-bottom:1px solid var(--border); text-align:left; }
+  .mini-sheet th, .full-ledger-table th { background:var(--green-soft); color:var(--green); font-weight:700; }
+  .email-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px; }
+  .subpage-panel { background:var(--card-bg); border:1px solid var(--border); border-radius:22px; padding:18px 22px; box-shadow:var(--shadow); overflow-y:auto; height:100%; display:flex; flex-direction:column; gap:14px; }
+  .subpage-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; }
+  .tables-directory-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .dir-table-card { border-radius:16px; padding:14px; border:2px solid #16a34a; background:#f0fdf4; display:flex; flex-direction:column; gap:6px; }
+  .dir-table-card.booked { border-color:#e11d48; background:#fff1f2; }
+  .date-pill-bar { display:flex; flex-wrap:wrap; gap:8px; }
+  .date-filter-btn { padding:6px 14px; border-radius:999px; border:1px solid var(--border); background:var(--card-soft); font-size:12.5px; font-weight:700; cursor:pointer; }
+  .date-filter-btn.active { background:var(--forest-nav); color:#fff; }
 </style>
 </head>
 <body>
-
 <div id="tableHoverTooltip"></div>
-
 <div class="app-shell">
-
   <aside class="sidebar">
     <div>
       <div class="brand-lockup">
-        <div class="brand-heart">🌿</div>
+        <div style="color:#7dd3fc;font-size:18px">🌿</div>
         <div class="brand-name">Soni's<br>Cafe</div>
         <div class="brand-tagline">Eat · Connect · Celebrate</div>
       </div>
-
       <nav class="nav-list">
-        <div class="nav-item active" onclick="selectCalendarDate('ALL')">🏠 Dashboard</div>
-        <div class="nav-item" onclick="selectCalendarDate('ALL')">🪑 Tables (8)</div>
-        <div class="nav-item" onclick="selectCalendarDate('30 Dec')">🗓️ Schedule</div>
-        <div class="nav-item">📊 Live Ledger</div>
-        <div class="nav-item">✉️ Confirmations</div>
+        <div class="nav-item active" data-nav="dashboard" onclick="switchTab('dashboard')">🏠 Dashboard</div>
+        <div class="nav-item" data-nav="tables" onclick="switchTab('tables')">🪑 Tables (8)</div>
+        <div class="nav-item" data-nav="schedule" onclick="switchTab('schedule')">🗓️ Schedule</div>
+        <div class="nav-item" data-nav="ledger" onclick="switchTab('ledger')">📊 Live Ledger</div>
+        <div class="nav-item" data-nav="confirmations" onclick="switchTab('confirmations')">✉️ Confirmations</div>
       </nav>
     </div>
-
     <div class="sidebar-footer">
-      <div class="quote-script">Fresh Brew<br>Calm Vibe 🌿</div>
-      <div class="latte-art">🍵</div>
+      <div style="font-style:italic;font-size:17px;color:#d1fae5">Fresh Brew<br>Calm Vibe 🌿</div>
+      <div style="font-size:32px;margin-top:6px">🍵</div>
     </div>
   </aside>
 
   <main class="workspace">
-
     <div class="top-row">
       <div class="card call-banner">
         <div class="caller-info">
           <div class="naina-photo">N<span class="online-dot"></span></div>
           <div class="caller-text-box">
             <div style="font-size:11.5px;font-weight:700;color:var(--muted)" id="callHeaderTitle">📞 AI Host Naina · Ready</div>
-            <div style="font-size:17px;font-weight:700;color:var(--text)" id="callerDisplay">Soni's Cafe Front Desk</div>
-            <span class="transcript-line" id="liveTranscript">Click Answer to speak with Naina & book a table</span>
+            <div style="font-size:17px;font-weight:700" id="callerDisplay">Soni's Cafe Front Desk</div>
+            <span class="transcript-line" id="liveTranscript">Click Answer to speak with Naina in English, Hindi, or Hinglish</span>
           </div>
         </div>
         <div class="call-controls-inline">
           <span class="timer-pill sans-num" id="callTimer">00:00</span>
-          <button class="btn-pill btn-answer pulsing" id="answerBtn" onclick="startAgentCall()">📞 Answer</button>
+          <button class="btn-pill btn-answer pulsing" id="answerBtn" onclick="startVapiCall()">📞 Answer</button>
           <button class="btn-pill btn-mute" id="muteBtn" onclick="toggleMute()">🔇 Mute</button>
-          <button class="btn-pill btn-decline" id="declineBtn" onclick="stopAgentCall()">📵 End</button>
+          <button class="btn-pill btn-decline" id="declineBtn" onclick="stopVapiCall()">📵 End</button>
         </div>
       </div>
-
       <div class="card" style="padding:10px 14px">
         <div style="font-size:13px;font-weight:700">Quick Actions</div>
         <div class="qa-grid">
-          <div class="qa-tile" onclick="startAgentCall()">📞 New Call</div>
-          <div class="qa-tile" onclick="syncFromN8n()">🔄 Sync Live</div>
+          <div class="qa-tile" onclick="startVapiCall()">📞 New Call</div>
+          <div class="qa-tile" onclick="syncFromBackend()">🔄 Sync Live</div>
         </div>
       </div>
-
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Tue, 29 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">07:00 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">07:45 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
 
-    <div class="mid-row" id="floorSection">
-      <div class="cafe-interior">
-        <div class="cafe-header-bar">
-          <span style="font-size:12px;font-weight:600;color:#a7f3d0" id="viewingDateLabel">🪟 Viewing: All Active Bookings</span>
-          <span style="font-size:19px;font-weight:700;letter-spacing:0.4px">Soni's Cafe</span>
-          <div class="kpi-chips">
-            <span class="kpi-chip">🪑 Total: 8</span>
-            <span class="kpi-chip" style="color:#86efac">● Open: <span id="availCount">8</span></span>
-            <span class="kpi-chip" style="color:#fda4af">● Booked: <span id="bookedCount">0</span></span>
+    <div id="view-dashboard" class="tab-view active">
+      <div class="mid-row">
+        <div class="cafe-interior">
+          <div class="cafe-header-bar">
+            <span style="font-size:12px;font-weight:600;color:#a7f3d0" id="viewingDateLabel">🪟 Viewing: All Active Bookings</span>
+            <span style="font-size:19px;font-weight:700">Soni's Cafe</span>
+            <div class="kpi-chips">
+              <span class="kpi-chip">🪑 Total: 8</span>
+              <span class="kpi-chip" style="color:#86efac">● Open: <span id="availCount">8</span></span>
+              <span class="kpi-chip" style="color:#fda4af">● Booked: <span id="bookedCount">0</span></span>
+            </div>
+          </div>
+          <div class="real-cafe-layout">
+            <div class="room-zone" data-zone-table="T7"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-round" data-alt="T7">T7<small>2p</small></div></div><div class="table-pill" id="pill-T7" style="display:none"></div><span class="zone-caption">🪟 Window Date</span></div>
+            <div class="room-zone" data-zone-table="T3"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T3">T3<small>2p</small></div></div><div class="table-pill" id="pill-T3" style="display:none"></div><span class="zone-caption">🍵 Matcha Bar</span></div>
+            <div class="room-zone" data-zone-table="T8"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T8">T8<small>4p · Garden</small></div></div><div class="table-pill" id="pill-T8" style="display:none"></div><span class="zone-caption">🌿 Garden View</span></div>
+            <div class="outdoor-deck" data-zone-table="Deck"><span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l" style="top:24%"></span><span class="chair-dot ch-l" style="top:50%"></span><span class="chair-dot ch-l" style="top:76%"></span><span class="chair-dot ch-r" style="top:24%"></span><span class="chair-dot ch-r" style="top:50%"></span><span class="chair-dot ch-r" style="top:76%"></span><div class="wood-table sz-8-xl" data-alt="Deck">Deck<small>8 Seats<br>Large</small></div></div><div class="table-pill" id="pill-Deck" style="display:none"></div></div>
+            <div class="room-zone" data-zone-table="T12"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T12">T12<small>2p ⚡</small></div></div><div class="table-pill" id="pill-T12" style="display:none"></div><span class="zone-caption">💻 Laptop Zone</span></div>
+            <div class="room-zone" data-zone-table="T4"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T4">T4<small>4p · Centre</small></div></div><div class="table-pill" id="pill-T4" style="display:none"></div><span class="zone-caption">Centre Salon</span></div>
+            <div class="room-zone" data-zone-table="T10"><div class="furniture-set"><span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span><span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-6-long" data-alt="T10">T10<small>6p · Long Group</small></div></div><div class="table-pill" id="pill-T10" style="display:none"></div><span class="zone-caption">Long Table</span></div>
+            <div class="room-zone" style="background:rgba(19,49,40,.06);cursor:default"><div style="font-size:17px">🪴</div><div style="font-size:10.5px;font-weight:700">Host Desk</div></div>
+            <div class="room-zone" data-zone-table="T6"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T6">T6<small>4p · Books</small></div></div><div class="table-pill" id="pill-T6" style="display:none"></div><span class="zone-caption">📚 Bookshelf</span></div>
+            <div class="room-zone" style="background:rgba(19,49,40,.06);cursor:default"><div style="font-size:17px">🥐</div><div style="font-size:10.5px;font-weight:700">Bakery Case</div></div>
+          </div>
+          <div class="cafe-bottom-strip">
+            <span class="decor-pill">🪴 Hover any table for details</span>
+            <div class="entrance-bar">↑ Main Entrance</div>
+            <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
           </div>
         </div>
 
-        <div class="real-cafe-layout">
-          <div class="room-zone" data-zone-table="T7">
-            <div class="furniture-set">
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-2-round" data-table="Table 7" data-alt="T7">T7<small>2p</small></div>
+        <div class="right-stack">
+          <div class="booking-details-card">
+            <div class="bd-header"><strong style="font-size:15px">Booking Details</strong><span style="font-size:11.5px;color:var(--teal-accent);font-weight:700" id="detId">Live Desk</span></div>
+            <div class="bd-body">
+              <div>
+                <div class="detail-row">🗓️ <span id="detTime">Today · --:--</span></div>
+                <div class="detail-row">👥 <span id="detGuests">-- Guests</span></div>
+                <div class="detail-row">🪑 <span id="detTable">Table --</span></div>
+              </div>
+              <div class="guest-avatar-circle" id="guestAvatarInitial">👤</div>
             </div>
-            <div class="table-pill" id="pill-T7" style="display:none"></div>
-            <span class="zone-caption">🪟 Window Date</span>
+            <div class="status-pill-badge" id="detStatusBadge">✓ Ready</div>
+            <div class="detail-row">👤 Customer: <strong id="detName">--</strong></div>
+            <div class="detail-row">✉️ <span id="detEmail">--</span></div>
+            <div class="detail-row" style="margin-bottom:0">📝 <span id="detNotes" style="color:var(--muted);font-style:italic">Standard Table Setup</span></div>
           </div>
-
-          <div class="room-zone" data-zone-table="T3">
-            <div class="furniture-set">
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-2-sq" data-table="Table 3" data-alt="T3">T3<small>2p</small></div>
+          <div class="upcoming-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+              <strong style="font-size:13.5px" id="upcomingTitle">Upcoming & Pending</strong>
+              <span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">Show All</span>
             </div>
-            <div class="table-pill" id="pill-T3" style="display:none"></div>
-            <span class="zone-caption">🍵 Matcha Bar</span>
+            <div id="upcomingList"></div>
           </div>
-
-          <div class="room-zone" data-zone-table="T8">
-            <div class="furniture-set">
-              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-4-med" data-table="Table 8" data-alt="T8">T8<small>4p · Garden</small></div>
-            </div>
-            <div class="table-pill" id="pill-T8" style="display:none"></div>
-            <span class="zone-caption">🌿 Garden View</span>
-          </div>
-
-          <div class="outdoor-deck" data-zone-table="Deck">
-            <span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span>
-            <div class="furniture-set">
-              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
-              <span class="chair-dot ch-l" style="top:24%"></span><span class="chair-dot ch-l" style="top:50%"></span><span class="chair-dot ch-l" style="top:76%"></span>
-              <span class="chair-dot ch-r" style="top:24%"></span><span class="chair-dot ch-r" style="top:50%"></span><span class="chair-dot ch-r" style="top:76%"></span>
-              <div class="wood-table sz-8-xl" data-table="Deck" data-alt="Deck">Deck<small>8 Seats<br>Large</small></div>
-            </div>
-            <div class="table-pill" id="pill-Deck" style="display:none"></div>
-          </div>
-
-          <div class="room-zone" data-zone-table="T12">
-            <div class="furniture-set">
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-2-sq" data-table="Table 12" data-alt="T12">T12<small>2p ⚡</small></div>
-            </div>
-            <div class="table-pill" id="pill-T12" style="display:none"></div>
-            <span class="zone-caption">💻 Laptop Zone</span>
-          </div>
-
-          <div class="room-zone" data-zone-table="T4">
-            <div class="furniture-set">
-              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-4-med" data-table="Table 4" data-alt="T4">T4<small>4p · Centre</small></div>
-            </div>
-            <div class="table-pill" id="pill-T4" style="display:none"></div>
-            <span class="zone-caption">Centre Salon</span>
-          </div>
-
-          <div class="room-zone" data-zone-table="T10">
-            <div class="furniture-set">
-              <span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span>
-              <span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span>
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-6-long" data-table="Table 10" data-alt="T10">T10<small>6p · Long Group</small></div>
-            </div>
-            <div class="table-pill" id="pill-T10" style="display:none"></div>
-            <span class="zone-caption">Long Table</span>
-          </div>
-
-          <div class="room-zone" style="background:rgba(19,49,40,0.06);cursor:default">
-            <div style="font-size:17px">🪴</div>
-            <div style="font-size:10.5px;font-weight:700;color:#133128">Host Desk</div>
-          </div>
-
-          <div class="room-zone" data-zone-table="T6">
-            <div class="furniture-set">
-              <span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span>
-              <span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span>
-              <div class="wood-table sz-4-med" data-table="Table 6" data-alt="T6">T6<small>4p · Books</small></div>
-            </div>
-            <div class="table-pill" id="pill-T6" style="display:none"></div>
-            <span class="zone-caption">📚 Bookshelf</span>
-          </div>
-
-          <div class="room-zone" style="background:rgba(19,49,40,0.06);cursor:default">
-            <div style="font-size:17px">🥐</div>
-            <div style="font-size:10.5px;font-weight:700;color:#133128">Bakery Case</div>
-          </div>
-        </div>
-
-        <div class="cafe-bottom-strip">
-          <span class="decor-pill">🪴 Hover any table for full details</span>
-          <div class="entrance-bar">↑ Main Entrance</div>
-          <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
         </div>
       </div>
 
-      <div class="right-stack">
-        <div class="booking-details-card">
-          <div class="bd-header">
-            <strong style="font-size:15px">Booking Details</strong>
-            <span style="font-size:11.5px;color:var(--teal-accent);font-weight:700" id="detId">Live Desk</span>
+      <div class="bot-row">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:14px">Calendar (Click Date)</strong><span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">All Dates</span></div>
+          <div style="text-align:center;font-size:11.5px;font-weight:700;margin-top:3px">Dec 2026 – Jan 2027</div>
+          <div class="cal-grid">
+            <div style="font-size:10px;color:var(--muted)">Su</div><div style="font-size:10px;color:var(--muted)">Mo</div><div style="font-size:10px;color:var(--muted)">Tu</div><div style="font-size:10px;color:var(--muted)">We</div><div style="font-size:10px;color:var(--muted)">Th</div><div style="font-size:10px;color:var(--muted)">Fr</div><div style="font-size:10px;color:var(--muted)">Sa</div>
+            <div class="cal-day" data-cal="27 Dec" onclick="selectCalendarDate('27 Dec')">27</div>
+            <div class="cal-day" data-cal="28 Dec" onclick="selectCalendarDate('28 Dec')">28</div>
+            <div class="cal-day" data-cal="29 Dec" onclick="selectCalendarDate('29 Dec')">29</div>
+            <div class="cal-day" data-cal="30 Dec" onclick="selectCalendarDate('30 Dec')">30</div>
+            <div class="cal-day" data-cal="31 Dec" onclick="selectCalendarDate('31 Dec')">31</div>
+            <div class="cal-day" data-cal="1 Jan" onclick="selectCalendarDate('1 Jan')">1</div>
+            <div class="cal-day" data-cal="2 Jan" onclick="selectCalendarDate('2 Jan')">2</div>
           </div>
-
-          <div class="bd-body">
-            <div>
-              <div class="detail-row">🗓️ <span id="detTime">Today · --:--</span></div>
-              <div class="detail-row">👥 <span id="detGuests">-- Guests</span></div>
-              <div class="detail-row">🪑 <span id="detTable">Table --</span></div>
-            </div>
-            <div class="guest-avatar-circle" id="guestAvatarInitial">👤</div>
-          </div>
-
-          <div class="status-pill-badge" id="detStatusBadge">✓ Ready</div>
-
-          <div class="detail-row">👤 Customer: <strong id="detName">--</strong></div>
-          <div class="detail-row">✉️ <span id="detEmail">--</span></div>
-          <div class="detail-row" style="margin-bottom:0">📝 <span id="detNotes" style="color:var(--muted);font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Standard Table Setup</span></div>
         </div>
-
-        <div class="upcoming-card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
-            <strong style="font-size:13.5px" id="upcomingTitle">Upcoming Bookings</strong>
-            <span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">Show All</span>
-          </div>
-          <div id="upcomingList"></div>
+        <div class="card" style="cursor:pointer" onclick="switchTab('ledger')">
+          <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:14px">📊 Live Ledger</strong><span style="font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:999px">Sync Live ●</span></div>
+          <table class="mini-sheet"><thead><tr><th>ID</th><th>Guest</th><th>Table</th><th>Date & Time</th></tr></thead><tbody id="miniSheetBody"></tbody></table>
+        </div>
+        <div class="card" style="cursor:pointer" onclick="switchTab('confirmations')">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px"><strong style="font-size:14px">✉️ Email Automation</strong><span style="font-size:11px;color:var(--green);font-weight:700">Auto ●</span></div>
+          <div class="email-row"><span>✉️ Booking Confirmation</span><span style="color:var(--muted);font-size:10.5px" id="emailTime">Just now</span></div>
+          <div class="email-row"><span>📋 Floor Status Synced</span><span style="color:var(--muted);font-size:10.5px">Auto</span></div>
+          <div class="email-row" style="border:none"><span>✅ Auto Email Enabled</span><span style="color:var(--green);font-weight:700">Active</span></div>
         </div>
       </div>
     </div>
 
-    <div class="bot-row">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:14px">Calendar (Click Date)</strong>
-          <span onclick="selectCalendarDate('ALL')" style="font-size:11px;color:var(--teal-accent);font-weight:700;cursor:pointer">All Dates</span>
+    <div id="view-tables" class="tab-view">
+      <div class="subpage-panel">
+        <div class="subpage-header">
+          <div><strong style="font-size:20px">🪑 Tables (8) · Live Floor Directory</strong><div style="font-size:12.5px;color:var(--muted)" id="tablesTabSubtitle">All 8 tables</div></div>
+          <div class="date-pill-bar">
+            <button class="date-filter-btn active" onclick="selectCalendarDate('ALL')">All Dates</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('29 Dec')">29 Dec</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('30 Dec')">30 Dec</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('31 Dec')">31 Dec</button>
+          </div>
         </div>
-        <div style="text-align:center;font-size:11.5px;font-weight:700;margin-top:3px">Dec 2026 – Jan 2027</div>
-        <div class="cal-grid" id="calendarGrid">
-          <div style="font-size:10px;color:var(--muted)">Su</div><div style="font-size:10px;color:var(--muted)">Mo</div><div style="font-size:10px;color:var(--muted)">Tu</div><div style="font-size:10px;color:var(--muted)">We</div><div style="font-size:10px;color:var(--muted)">Th</div><div style="font-size:10px;color:var(--muted)">Fr</div><div style="font-size:10px;color:var(--muted)">Sa</div>
-          <div class="cal-day" data-cal="27 Dec" onclick="selectCalendarDate('27 Dec')">27</div>
-          <div class="cal-day" data-cal="28 Dec" onclick="selectCalendarDate('28 Dec')">28</div>
-          <div class="cal-day" data-cal="29 Dec" onclick="selectCalendarDate('29 Dec')">29</div>
-          <div class="cal-day" data-cal="30 Dec" onclick="selectCalendarDate('30 Dec')">30</div>
-          <div class="cal-day" data-cal="31 Dec" onclick="selectCalendarDate('31 Dec')">31</div>
-          <div class="cal-day" data-cal="1 Jan" onclick="selectCalendarDate('1 Jan')">1</div>
-          <div class="cal-day" data-cal="2 Jan" onclick="selectCalendarDate('2 Jan')">2</div>
-        </div>
+        <div class="tables-directory-grid" id="tablesDirectoryGrid"></div>
       </div>
+    </div>
 
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <strong style="font-size:14px">📊 Live Ledger</strong>
-          <span style="font-size:10.5px;font-weight:700;color:var(--green);background:var(--green-soft);padding:2px 8px;border-radius:999px">Sync Live ●</span>
+    <div id="view-schedule" class="tab-view">
+      <div class="subpage-panel">
+        <div class="subpage-header">
+          <div><strong style="font-size:20px">🗓️ Reservation Schedule & Pending Queue</strong><div style="font-size:12.5px;color:var(--muted)">Filter by date to view bookings</div></div>
+          <div class="date-pill-bar">
+            <button class="date-filter-btn active" onclick="selectCalendarDate('ALL')">All Active</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('29 Dec')">29 Dec</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('30 Dec')">30 Dec</button>
+            <button class="date-filter-btn" onclick="selectCalendarDate('31 Dec')">31 Dec</button>
+          </div>
         </div>
-        <table class="mini-sheet">
-          <thead><tr><th>ID</th><th>Guest</th><th>Table</th><th>Date & Time</th></tr></thead>
-          <tbody id="miniSheetBody"></tbody>
+        <div id="scheduleTimelineList"></div>
+      </div>
+    </div>
+
+    <div id="view-ledger" class="tab-view">
+      <div class="subpage-panel">
+        <div class="subpage-header">
+          <div><strong style="font-size:20px">📊 Live Ledger · Google Sheet & n8n Sync</strong><div style="font-size:12.5px;color:var(--muted)">Primary n8n + Google Apps Script Backup</div></div>
+          <button class="btn-pill btn-answer" onclick="syncFromBackend()">🔄 Refresh</button>
+        </div>
+        <table class="full-ledger-table">
+          <thead><tr><th>ID</th><th>Guest</th><th>Date</th><th>Time</th><th>Guests</th><th>Table</th><th>Occasion</th><th>Email</th><th>Status</th></tr></thead>
+          <tbody id="fullLedgerBody"></tbody>
         </table>
       </div>
-
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
-          <strong style="font-size:14px">✉️ Email Automation</strong>
-          <span style="font-size:11px;color:var(--green);font-weight:700">Auto ●</span>
-        </div>
-        <div class="email-row"><span>✉️ Booking Confirmation</span><span style="color:var(--muted);font-size:10.5px" id="emailTime">Just now</span></div>
-        <div class="email-row"><span>📋 Floor Status Synced</span><span style="color:var(--muted);font-size:10.5px">Auto</span></div>
-        <div class="email-row" style="border:none"><span>✅ Auto Email Enabled</span><span style="color:var(--green);font-weight:700">Active</span></div>
-      </div>
     </div>
 
+    <div id="view-confirmations" class="tab-view">
+      <div class="subpage-panel">
+        <div class="subpage-header">
+          <div><strong style="font-size:20px">✉️ Automated Guest Confirmations</strong><div style="font-size:12.5px;color:var(--muted)">Dispatched automatically on booking confirmation</div></div>
+          <span class="status-pill-badge">✓ Auto-Sync Active</span>
+        </div>
+        <div id="confirmationsList"></div>
+      </div>
+    </div>
   </main>
 </div>
 
 <script type="module">
-  const elevenSdkUrl = ["https:/", "esm.sh", "@elevenlabs", "client"].join("/");
-  const ELEVENLABS_AGENT_ID = "agent_5301mb0drne4eywa5ytj3tph94qg";
-  const SIGNED_URL_ENDPOINT = "/api/signed-url";
-  const N8N_GET_WEBHOOK_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
+  const sdkPath = ["https:/", "esm.sh", "@vapi-ai", "web"].join("/");
+  const { default: Vapi } = await import(sdkPath);
 
-  const STORAGE_KEY = "sonis_cafe_bookings_v8";
-  let ConversationClass = null;
-  let conversation = null;
-  let inCall = false;
-  let isMuted = false;
-  let callSeconds = 0;
-  let timerInterval = null;
-  let bookings = [];
-  let liveDraft = null;
-  let selectedDateFilter = "ALL";
-  let currentTableBookingsMap = {};
+  const VAPI_PUBLIC_KEY = "dff4ed4c-207d-4ca2-8ce9-091c27342e60";
+  const VAPI_ASSISTANT_ID = "f0012b16-6ebc-424c-9db3-9af9e20bd482";
+  const N8N_GET_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
+  const GAS_BACKUP_URL = "";
+  const STORAGE_KEY = "sonis_cafe_vapi_v4";
 
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    if (Array.isArray(saved)) bookings = saved;
-  } catch (e) {}
+  const vapi = new Vapi(VAPI_PUBLIC_KEY);
+  let inCall = false, isMuted = false, callSeconds = 0, timerInterval = null;
+  let bookings = [], liveDraft = null, selectedDateFilter = "ALL", currentTableMap = {};
 
-  function saveLocalBookings() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings)); } catch (e) {}
-  }
+  const TABLES = [
+    { code:"T7", name:"Table 7", seats:2, zone:"Window Corner" },
+    { code:"T3", name:"Table 3", seats:2, zone:"Matcha Bar" },
+    { code:"T8", name:"Table 8", seats:4, zone:"Garden View" },
+    { code:"Deck", name:"Deck", seats:8, zone:"Garden Patio" },
+    { code:"T12", name:"Table 12", seats:2, zone:"Laptop Zone" },
+    { code:"T4", name:"Table 4", seats:4, zone:"Centre Salon" },
+    { code:"T10", name:"Table 10", seats:6, zone:"Long Group" },
+    { code:"T6", name:"Table 6", seats:4, zone:"Bookshelf" }
+  ];
+
+  try { const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); if (Array.isArray(s)) bookings = s; } catch (e) {}
+  const saveLocal = () => { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings)); } catch (e) {} };
 
   function extractDayMonth(dayStr) {
-    const match = String(dayStr || '').match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
-    if (!match) return "";
-    const d = parseInt(match[1], 10);
-    const m = match[2].slice(0, 1).toUpperCase() + match[2].slice(1, 3).toLowerCase();
-    return `${d} ${m}`;
+    const m = String(dayStr || "").match(/(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+    if (!m) return "";
+    return parseInt(m[1], 10) + " " + m[2].slice(0,1).toUpperCase() + m[2].slice(1,3).toLowerCase();
   }
 
-  function isBookingStillActive(b) {
-    const status = String(b.Status || b['Status '] || 'Confirmed').trim();
-    if (status === 'Cancelled') return false;
-
-    const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-
+  function isBookingActive(b) {
+    if (String(b.Status || "Confirmed").trim() === "Cancelled") return false;
+    const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (b.date_iso && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date_iso).trim())) {
-      const [y, m, d] = String(b.date_iso).trim().split('-').map(Number);
-      return new Date(y, m - 1, d) >= todayStart;
+      const p = String(b.date_iso).trim().split("-").map(Number);
+      return new Date(p[0], p[1]-1, p[2]) >= today;
     }
-
     const dm = extractDayMonth(b.Day);
-    const months = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
+    const mon = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
     if (dm) {
-      const [dStr, mStr] = dm.split(' ');
-      let year = now.getFullYear();
-      if (now.getMonth() === 11 && months[mStr] === 0) year += 1;
-      return new Date(year, months[mStr], parseInt(dStr, 10)) >= todayStart;
+      const [d, mo] = dm.split(" ");
+      let y = now.getFullYear();
+      if (now.getMonth() === 11 && mon[mo] === 0) y++;
+      return new Date(y, mon[mo], parseInt(d,10)) >= today;
     }
     return true;
   }
 
-  window.selectCalendarDate = (dateToken) => {
-    selectedDateFilter = dateToken;
+  window.switchTab = (t) => {
+    document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.getAttribute("data-nav") === t));
+    document.querySelectorAll(".tab-view").forEach(v => v.classList.toggle("active", v.id === "view-" + t));
     renderDashboard();
   };
 
-  function updateClock() {
+  window.selectCalendarDate = (dt) => {
+    selectedDateFilter = dt;
+    document.querySelectorAll(".date-filter-btn").forEach(btn => {
+      const lbl = btn.innerText.trim();
+      btn.classList.toggle("active", (dt === "ALL" && lbl.startsWith("All")) || lbl === dt);
+    });
+    renderDashboard();
+  };
+
+  setInterval(() => {
     const now = new Date();
-    document.getElementById('dateDisplay').innerText = now.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
-    document.getElementById('clockDisplay').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-  }
-  setInterval(updateClock, 1000);
-  updateClock();
+    document.getElementById("dateDisplay").innerText = now.toLocaleDateString("en-US", { weekday:"short", day:"2-digit", month:"short", year:"numeric" });
+    document.getElementById("clockDisplay").innerText = now.toLocaleTimeString("en-US", { hour:"2-digit", minute:"2-digit" });
+  }, 1000);
 
-  function findTableEl(tableName) {
-    const clean = String(tableName || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (clean.includes('deck')) return document.querySelector('[data-alt="Deck"]');
-    const numMatch = clean.match(/(\d+)/);
-    if (numMatch) {
-      const el = document.querySelector(`[data-alt="T${numMatch[1]}"]`);
-      if (el) return el;
-    }
-    return document.querySelector('[data-alt="T7"]');
+  function findTableEl(name) {
+    const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (clean.includes("deck")) return document.querySelector("[data-alt='Deck']");
+    const num = clean.match(/(\d+)/);
+    return (num && document.querySelector("[data-alt='T" + num[1] + "']")) || document.querySelector("[data-alt='T7']");
   }
 
-  function updateBookingDetailsCard(item, isDraft = false) {
+  function updateDetailCard(item, isDraft) {
+    const badge = document.getElementById("detStatusBadge");
     if (!item) {
-      document.getElementById('guestAvatarInitial').innerText = '👤';
-      document.getElementById('detId').innerText = selectedDateFilter === 'ALL' ? 'Live Desk' : selectedDateFilter;
-      document.getElementById('detTime').innerText = `${selectedDateFilter === 'ALL' ? 'No bookings' : selectedDateFilter + ' · Free'}`;
-      document.getElementById('detGuests').innerText = '-- Guests';
-      document.getElementById('detTable').innerText = 'All Tables Open';
-      document.getElementById('detName').innerText = '--';
-      document.getElementById('detEmail').innerText = '--';
-      document.getElementById('detNotes').innerText = 'Standard Table Setup';
-      document.getElementById('detStatusBadge').className = 'status-pill-badge';
-      document.getElementById('detStatusBadge').innerText = '✓ Open';
+      document.getElementById("guestAvatarInitial").innerText = "👤";
+      document.getElementById("detId").innerText = selectedDateFilter === "ALL" ? "Live Desk" : selectedDateFilter;
+      document.getElementById("detTime").innerText = selectedDateFilter === "ALL" ? "No bookings" : selectedDateFilter + " · Free";
+      document.getElementById("detGuests").innerText = "-- Guests";
+      document.getElementById("detTable").innerText = "All Tables Open";
+      document.getElementById("detName").innerText = "--";
+      document.getElementById("detEmail").innerText = "--";
+      document.getElementById("detNotes").innerText = "Standard Table Setup";
+      badge.className = "status-pill-badge";
+      badge.innerText = "✓ Open";
       return;
     }
-    const gName = item.Name || item['Name '] || item.Guest || 'Guest on Call';
-    const initial = gName && gName !== 'Guest on Call' ? gName.trim()[0].toUpperCase() : '🎙️';
-    const statusBadge = document.getElementById('detStatusBadge');
+    const gName = item.Name || item.Guest || "Guest on Call";
+    document.getElementById("guestAvatarInitial").innerText = gName !== "Guest on Call" ? gName.trim()[0].toUpperCase() : "🎙️";
+    document.getElementById("detId").innerText = item.Booking_ID || (isDraft ? "Live Call" : "Confirmed");
+    document.getElementById("detTime").innerText = (item.Day || "Today") + " · " + (item.Time || "Selecting...");
+    document.getElementById("detGuests").innerText = (item.Guests || "--") + " Guests" + (item.Occasion ? " (" + item.Occasion + ")" : "");
+    document.getElementById("detTable").innerText = item.Table || "Selecting...";
+    document.getElementById("detName").innerText = gName;
+    document.getElementById("detEmail").innerText = item.Email || (isDraft ? "Collecting..." : "Confirmed");
+    document.getElementById("detNotes").innerText = item.Special_Notes || "Standard Table Setup";
+    badge.className = isDraft ? "status-pill-badge collecting" : "status-pill-badge";
+    badge.innerText = isDraft ? "⏳ Taking Info & Checking..." : "✓ " + (item.Status || "Confirmed");
+  }
 
-    document.getElementById('guestAvatarInitial').innerText = initial;
-    document.getElementById('detId').innerText = item.Booking_ID || (isDraft ? 'Live Call' : 'Confirmed');
-    document.getElementById('detTime').innerText = `${item.Day || 'Today'} · ${item.Time || 'Selecting time...'}`;
-    document.getElementById('detGuests').innerText = `${item.Guests || '--'} Guests${item.Occasion ? ` (${item.Occasion})` : ''}`;
-    document.getElementById('detTable').innerText = item.Table || 'Selecting table...';
-    document.getElementById('detName').innerText = gName;
-    document.getElementById('detEmail').innerText = item.Email || (isDraft ? 'Collecting email...' : 'Confirmed via ElevenLabs');
-    document.getElementById('detNotes').innerText = item.Special_Notes || 'Standard Table Setup';
-
-    if (isDraft) {
-      statusBadge.className = 'status-pill-badge collecting';
-      statusBadge.innerText = '⏳ Taking Info & Checking...';
-    } else {
-      statusBadge.className = 'status-pill-badge';
-      statusBadge.innerText = `✓ ${item.Status || 'Confirmed'}`;
-    }
+  function makeRow(titleText, subText, badgeText, isPending, onClickFn) {
+    const row = document.createElement("div");
+    row.className = "upcoming-item";
+    if (isPending) { row.style.border = "1px solid #fcd34d"; row.style.background = "#fffbeb"; }
+    if (onClickFn) row.onclick = onClickFn;
+    const left = document.createElement("div");
+    const st = document.createElement("strong"); st.innerText = titleText;
+    const sub = document.createElement("div"); sub.style.color = "var(--muted)"; sub.innerText = subText;
+    left.append(st, sub);
+    const pill = document.createElement("span");
+    pill.className = "tag-status";
+    pill.style.background = isPending ? "var(--amber-soft)" : "var(--green-soft)";
+    pill.style.color = isPending ? "var(--amber)" : "var(--green)";
+    pill.innerText = badgeText;
+    row.append(left, pill);
+    return row;
   }
 
   function renderDashboard() {
-    document.querySelectorAll('.wood-table').forEach(el => el.classList.remove('booked', 'checking', 'active'));
-    document.querySelectorAll('.table-pill').forEach(p => { p.style.display = 'none'; p.innerText = ''; });
-    currentTableBookingsMap = {};
+    document.querySelectorAll(".wood-table").forEach(el => el.classList.remove("booked", "active"));
+    document.querySelectorAll(".table-pill").forEach(p => { p.style.display = "none"; p.innerText = ""; });
+    currentTableMap = {};
 
-    const activeBookings = bookings.filter(isBookingStillActive);
-    if (activeBookings.length !== bookings.length) {
-      bookings = activeBookings;
-      saveLocalBookings();
-    }
+    const active = bookings.filter(isBookingActive);
+    if (active.length !== bookings.length) { bookings = active; saveLocal(); }
 
-    const bookedDayTokens = new Set(activeBookings.map(b => extractDayMonth(b.Day)).filter(Boolean));
-    document.querySelectorAll('.cal-day').forEach(dayEl => {
-      const token = dayEl.getAttribute('data-cal');
-      dayEl.classList.toggle('has-b', bookedDayTokens.has(token));
-      dayEl.classList.toggle('selected', selectedDateFilter === token);
+    const bookedDays = new Set(active.map(b => extractDayMonth(b.Day)).filter(Boolean));
+    document.querySelectorAll(".cal-day").forEach(el => {
+      const tk = el.getAttribute("data-cal");
+      el.classList.toggle("has-b", bookedDays.has(tk));
+      el.classList.toggle("selected", selectedDateFilter === tk);
     });
 
-    const filteredBookings = selectedDateFilter === 'ALL'
-      ? activeBookings
-      : activeBookings.filter(b => extractDayMonth(b.Day) === selectedDateFilter);
+    const filtered = selectedDateFilter === "ALL" ? active : active.filter(b => extractDayMonth(b.Day) === selectedDateFilter);
+    document.getElementById("viewingDateLabel").innerText = selectedDateFilter === "ALL" ? "🪟 Viewing: All Active Bookings" : "🗓️ Viewing Floor for: " + selectedDateFilter;
+    document.getElementById("upcomingTitle").innerText = selectedDateFilter === "ALL" ? "Upcoming & Pending" : "Bookings on " + selectedDateFilter;
 
-    document.getElementById('viewingDateLabel').innerText =
-      selectedDateFilter === 'ALL'
-        ? '🪟 Viewing: All Active Bookings'
-        : `🗓️ Viewing Floor for: ${selectedDateFilter}`;
-    document.getElementById('upcomingTitle').innerText =
-      selectedDateFilter === 'ALL' ? 'Upcoming Bookings' : `Bookings on ${selectedDateFilter}`;
-
-    const occupiedTables = new Set();
-    filteredBookings.forEach((b, idx) => {
+    const occ = new Set();
+    filtered.forEach(b => {
       const el = findTableEl(b.Table);
       if (el) {
-        const alt = el.getAttribute('data-alt');
-        occupiedTables.add(alt);
-        currentTableBookingsMap[alt] = b;
-        el.classList.add(idx === filteredBookings.length - 1 ? 'active' : 'booked');
-        const pill = document.getElementById(`pill-${alt}`);
-        if (pill) {
-          pill.style.display = 'inline-block';
-          pill.innerText = `✓ ${b.Name || b.Guest || 'Booked'} · ${b.Day || ''}`;
-        }
+        const alt = el.getAttribute("data-alt");
+        occ.add(alt);
+        currentTableMap[alt] = b;
+        el.classList.add("booked");
+        const pill = document.getElementById("pill-" + alt);
+        if (pill) { pill.style.display = "inline-block"; pill.innerText = "✓ " + (b.Name || b.Guest || "Booked") + " · " + (b.Day || ""); }
       }
     });
 
-    document.getElementById('bookedCount').innerText = occupiedTables.size;
-    document.getElementById('availCount').innerText = Math.max(0, 8 - occupiedTables.size);
+    document.getElementById("bookedCount").innerText = occ.size;
+    document.getElementById("availCount").innerText = Math.max(0, 8 - occ.size);
+    updateDetailCard(liveDraft || filtered[filtered.length - 1] || null, Boolean(liveDraft));
 
-    if (liveDraft) {
-      updateBookingDetailsCard(liveDraft, true);
-    } else if (filteredBookings.length > 0) {
-      updateBookingDetailsCard(filteredBookings[filteredBookings.length - 1], false);
-    } else {
-      updateBookingDetailsCard(null, false);
-    }
+    const upEl = document.getElementById("upcomingList");
+    upEl.innerHTML = "";
+    if (liveDraft) upEl.appendChild(makeRow("🕒 " + (liveDraft.Time || "Now") + " · " + (liveDraft.Guests || "--") + "p", (liveDraft.Table || "Checking...") + " · " + (liveDraft.Name || "Caller"), "Pending", true));
+    [...filtered].reverse().slice(0, 4).forEach(b => upEl.appendChild(makeRow("🕒 " + (b.Day || "") + " · " + (b.Time || ""), (b.Table || "") + " · " + (b.Name || b.Guest || "") + " (" + (b.Guests || 2) + "p)", "Confirmed", false, () => updateDetailCard(b, false))));
+    if (!upEl.children.length) upEl.innerText = "No reservations on " + selectedDateFilter + ". All 8 tables are open!";
 
-    const listItems = [];
-    if (liveDraft) {
-      listItems.push(`
-        <div class="upcoming-item" style="border:1px solid #fcd34d;background:#fffbeb">
-          <div><strong>🕒 ${liveDraft.Time || 'Now'} · ${liveDraft.Guests || '--'}p</strong><div style="color:var(--muted)">${liveDraft.Table || 'Checking...'} · ${liveDraft.Name || 'Caller'}</div></div>
-          <span class="tag-status" style="background:var(--amber-soft);color:var(--amber)">Pending</span>
-        </div>`);
-    }
-    [...filteredBookings].reverse().slice(0, 3).forEach(b => {
-      listItems.push(`
-        <div class="upcoming-item" onclick='window.showBookingDetail(${JSON.stringify(b).replace(/'/g, "&apos;")})'>
-          <div><strong>🕒 ${b.Day || ''} · ${b.Time || ''}</strong><div style="color:var(--muted)">${b.Table || ''} · ${b.Name || b.Guest || ''} (${b.Guests || 2}p)</div></div>
-          <span class="tag-status" style="background:var(--green-soft);color:var(--green)">Confirmed</span>
-        </div>`);
+    const mini = document.getElementById("miniSheetBody");
+    mini.innerHTML = "";
+    [...active].reverse().slice(0, 3).forEach(b => {
+      const tr = document.createElement("tr");
+      [b.Booking_ID || "", b.Name || b.Guest || "", b.Table || "", (b.Day || "") + " · " + (b.Time || "")].forEach(v => { const td = document.createElement("td"); td.innerText = v; tr.appendChild(td); });
+      mini.appendChild(tr);
     });
-    if (listItems.length === 0) {
-      listItems.push(`<div style="font-size:11.5px;color:var(--muted);padding:8px">No reservations on ${selectedDateFilter}. All 8 tables are open!</div>`);
-    }
-    document.getElementById('upcomingList').innerHTML = listItems.join('');
 
-    document.getElementById('miniSheetBody').innerHTML = [...activeBookings].reverse().slice(0, 3).map(b => `
-      <tr>
-        <td><strong>${b.Booking_ID || ''}</strong></td>
-        <td>${b.Name || b.Guest || ''}</td>
-        <td>${b.Table || ''}</td>
-        <td>${b.Day || ''} · ${b.Time || ''}</td>
-      </tr>`).join('');
+    document.getElementById("tablesTabSubtitle").innerText = "Filter: " + (selectedDateFilter === "ALL" ? "All Active" : selectedDateFilter) + " · " + (8 - occ.size) + " Open / " + occ.size + " Booked";
+    const grid = document.getElementById("tablesDirectoryGrid");
+    grid.innerHTML = "";
+    TABLES.forEach(t => {
+      const b = currentTableMap[t.code];
+      const card = document.createElement("div");
+      card.className = b ? "dir-table-card booked" : "dir-table-card";
+      const h = document.createElement("strong"); h.innerText = t.name + " (" + t.seats + "p) · " + (b ? "Booked" : "Open");
+      const z = document.createElement("div"); z.style.fontSize = "12px"; z.innerText = t.zone;
+      const d = document.createElement("div"); d.style.fontSize = "12px";
+      d.innerText = b ? ("👤 " + (b.Name || b.Guest || "Guest") + " · " + (b.Day || "") + " " + (b.Time || "")) : "Available for booking";
+      card.append(h, z, d);
+      grid.appendChild(card);
+    });
+
+    const sched = document.getElementById("scheduleTimelineList");
+    sched.innerHTML = "";
+    if (liveDraft) sched.appendChild(makeRow("⏳ LIVE CALL · " + (liveDraft.Name || "Caller"), (liveDraft.Day || "Today") + " · " + (liveDraft.Time || "Selecting"), "Pending Call", true));
+    [...filtered].reverse().forEach(b => sched.appendChild(makeRow("🗓️ " + (b.Day || "") + " at " + (b.Time || "") + " · " + (b.Table || ""), "👤 " + (b.Name || b.Guest || "") + " · " + (b.Guests || 2) + " Guests", b.Booking_ID || "Confirmed", false)));
+
+    const full = document.getElementById("fullLedgerBody");
+    full.innerHTML = "";
+    [...active].reverse().forEach(b => {
+      const tr = document.createElement("tr");
+      [b.Booking_ID || "", b.Name || b.Guest || "", b.Day || "", b.Time || "", b.Guests || 2, b.Table || "", b.Occasion || "Casual", b.Email || "--", b.Status || "Confirmed"].forEach(v => { const td = document.createElement("td"); td.innerText = v; tr.appendChild(td); });
+      full.appendChild(tr);
+    });
+
+    const conf = document.getElementById("confirmationsList");
+    conf.innerHTML = "";
+    [...active].reverse().forEach(b => conf.appendChild(makeRow("✉️ Sent to " + (b.Email || "Guest"), (b.Booking_ID || "") + " · " + (b.Name || b.Guest || "") + " · " + (b.Table || "") + " (" + (b.Day || "") + " " + (b.Time || "") + ")", "✓ Delivered", false)));
   }
 
-  window.showBookingDetail = (b) => updateBookingDetailsCard(b, false);
-
-  const tooltip = document.getElementById('tableHoverTooltip');
-  const tableSpecs = {
-    T7: "Table 7 · Window Corner (2 Seats)",
-    T3: "Table 3 · Matcha Bar (2 Seats)",
-    T8: "Table 8 · Garden View (4 Seats)",
-    Deck: "Garden Patio Deck (8 Seats)",
-    T12: "Table 12 · Laptop Zone (2 Seats)",
-    T4: "Table 4 · Centre Salon (4 Seats)",
-    T10: "Table 10 · Long Group Table (6 Seats)",
-    T6: "Table 6 · Bookshelf Corner (4 Seats)"
-  };
-
-  document.querySelectorAll('[data-zone-table]').forEach(zone => {
-    const code = zone.getAttribute('data-zone-table');
-    zone.addEventListener('mouseenter', () => {
-      const b = currentTableBookingsMap[code];
-      if (b) {
-        tooltip.innerHTML = `
-          <div class="tt-title"><span>🔴 ${b.Table || code} · Booked</span><span>${b.Booking_ID || ''}</span></div>
-          <div class="tt-row">👤 <strong>Guest:</strong> ${b.Name || b.Guest || 'Guest'}</div>
-          <div class="tt-row">🗓️ <strong>When:</strong> ${b.Day || ''} at ${b.Time || ''}</div>
-          <div class="tt-row">👥 <strong>Party:</strong> ${b.Guests || 2} Guests (${b.Occasion || 'Casual'})</div>
-          <div class="tt-row">✉️ <strong>Email:</strong> ${b.Email || '--'}</div>
-          <div class="tt-row">📝 <strong>Notes:</strong> ${b.Special_Notes || 'Standard setup'}</div>
-        `;
-      } else {
-        tooltip.innerHTML = `
-          <div class="tt-title"><span>🟢 ${tableSpecs[code] || code}</span><span>Open</span></div>
-          <div class="tt-row">Available for reservation${selectedDateFilter !== 'ALL' ? ` on ${selectedDateFilter}` : ''}.</div>
-        `;
-      }
-      tooltip.style.display = 'block';
+  const tip = document.getElementById("tableHoverTooltip");
+  document.querySelectorAll("[data-zone-table]").forEach(z => {
+    const c = z.getAttribute("data-zone-table");
+    z.addEventListener("mouseenter", () => {
+      const b = currentTableMap[c];
+      tip.innerText = b ? ("🔴 " + (b.Table || c) + " (" + (b.Booking_ID || "") + ")\n👤 " + (b.Name || b.Guest || "Guest") + "\n🗓️ " + (b.Day || "") + " at " + (b.Time || "") + "\n👥 " + (b.Guests || 2) + " Guests · " + (b.Email || "")) : ("🟢 " + c + " · Open for reservation");
+      tip.style.display = "block";
     });
-    zone.addEventListener('mousemove', (e) => {
-      tooltip.style.left = Math.min(window.innerWidth - 285, e.clientX + 14) + 'px';
-      tooltip.style.top = Math.min(window.innerHeight - 175, e.clientY + 14) + 'px';
-    });
-    zone.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
-    zone.addEventListener('click', () => {
-      if (currentTableBookingsMap[code]) updateBookingDetailsCard(currentTableBookingsMap[code], false);
-    });
+    z.addEventListener("mousemove", e => { tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px"; tip.style.top = Math.min(window.innerHeight - 140, e.clientY + 14) + "px"; });
+    z.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+    z.addEventListener("click", () => { if (currentTableMap[c]) updateDetailCard(currentTableMap[c], false); });
   });
 
   function resetCallUI() {
-    inCall = false;
-    liveDraft = null;
-    if (timerInterval) {
-      clearInterval(timerInterval);
-      timerInterval = null;
-    }
+    inCall = false; liveDraft = null;
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     callSeconds = 0;
-    document.getElementById('callTimer').innerText = '00:00';
-    document.getElementById('callHeaderTitle').innerText = '📞 AI Host Naina · Ready';
-    document.getElementById('callerDisplay').innerText = "Soni's Cafe Front Desk";
-    document.getElementById('liveTranscript').innerText = 'Click Answer to speak with Naina & book a table';
-    document.getElementById('answerBtn').classList.add('pulsing');
-    isMuted = false;
-    document.getElementById('muteBtn').innerHTML = '🔇 Mute';
+    document.getElementById("callTimer").innerText = "00:00";
+    document.getElementById("callHeaderTitle").innerText = "📞 AI Host Naina · Ready";
+    document.getElementById("callerDisplay").innerText = "Soni's Cafe Front Desk";
+    document.getElementById("liveTranscript").innerText = "Click Answer to speak with Naina in English, Hindi, or Hinglish";
+    document.getElementById("answerBtn").classList.add("pulsing");
+    isMuted = false; document.getElementById("muteBtn").innerHTML = "🔇 Mute";
     renderDashboard();
   }
 
-  window.syncFromN8n = async () => {
-    try {
-      const res = await fetch(N8N_GET_WEBHOOK_URL);
-      if (!res.ok) return;
-      const data = await res.json();
-      const rows = Array.isArray(data) ? data : (data.bookings || []);
-      const validRows = rows.filter(r => r.Booking_ID && isBookingStillActive(r));
-      if (validRows.length > 0) {
-        const byId = new Map(bookings.map(b => [b.Booking_ID, b]));
-        validRows.forEach(r => byId.set(r.Booking_ID, r));
-        bookings = Array.from(byId.values()).filter(isBookingStillActive);
-        saveLocalBookings();
-        renderDashboard();
-      }
-    } catch (e) {}
-  };
-
-  window.startAgentCall = async () => {
-    if (inCall) return;
-    try {
-      document.getElementById('liveTranscript').innerText = 'Connecting microphone & session with Naina...';
-      await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      if (!ConversationClass) {
-        const sdk = await import(elevenSdkUrl);
-        ConversationClass = sdk.Conversation;
-      }
-
-      let sessionConfig = { agentId: ELEVENLABS_AGENT_ID, connectionType: "webrtc" };
+  window.syncFromBackend = async () => {
+    for (const url of [N8N_GET_URL, GAS_BACKUP_URL]) {
+      if (!url || !url.startsWith("https://")) continue;
       try {
-        const tokenRes = await fetch(SIGNED_URL_ENDPOINT);
-        const ct = tokenRes.headers.get("content-type") || "";
-        if (tokenRes.ok && ct.includes("application/json")) {
-          const tokenData = await tokenRes.json();
-          if (tokenData.signedUrl) {
-            sessionConfig = { signedUrl: tokenData.signedUrl, connectionType: "websocket" };
-          }
+        const res = await fetch(url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const rows = (Array.isArray(data) ? data : (data.bookings || [])).filter(r => r.Booking_ID && isBookingActive(r));
+        if (rows.length > 0) {
+          const map = new Map(bookings.map(b => [b.Booking_ID, b]));
+          rows.forEach(r => map.set(r.Booking_ID, r));
+          bookings = Array.from(map.values()).filter(isBookingActive);
+          saveLocal(); renderDashboard();
         }
+        return;
       } catch (e) {}
-
-      conversation = await ConversationClass.startSession({
-        ...sessionConfig,
-        onConnect: () => {
-          inCall = true;
-          callSeconds = 0;
-          liveDraft = { Name: 'Guest on Call', Day: 'Today', Time: 'Listening...', Guests: '--', Table: 'Checking...' };
-          renderDashboard();
-
-          document.getElementById('callHeaderTitle').innerText = '🟢 Live Call Connected · Naina';
-          document.getElementById('callerDisplay').innerText = 'Speaking with Naina...';
-          document.getElementById('answerBtn').classList.remove('pulsing');
-          if (timerInterval) clearInterval(timerInterval);
-          timerInterval = setInterval(() => {
-            callSeconds++;
-            const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-            const s = String(callSeconds % 60).padStart(2, '0');
-            document.getElementById('callTimer').innerText = `${m}:${s}`;
-          }, 1000);
-        },
-        onDisconnect: () => {
-          conversation = null;
-          resetCallUI();
-          window.syncFromN8n();
-        },
-        onMessage: (msg) => {
-          const text = msg.message || msg.text || '';
-          const isAgent = msg.source === 'ai' || msg.role === 'assistant';
-          if (text) {
-            document.getElementById('liveTranscript').innerText = `${isAgent ? 'Naina' : 'Guest'}: "${text}"`;
-
-            if (isAgent && /SC-\d+/i.test(text)) {
-              document.getElementById('floorSyncBadge').innerText = '● Table Booked!';
-              document.getElementById('emailTime').innerText = 'Sent just now';
-              setTimeout(window.syncFromN8n, 1500);
-            }
-
-            if (isAgent && /\b(goodbye|bye|have a wonderful|take care|namaste)\b/i.test(text)) {
-              setTimeout(() => { if (inCall) window.stopAgentCall(); }, 2800);
-            }
-          }
-        },
-        onError: (err) => {
-          document.getElementById('liveTranscript').innerText = `Connection notice: ${err?.message || err}`;
-        }
-      });
-    } catch (err) {
-      document.getElementById('liveTranscript').innerText = `Mic/Session error: ${err.message}`;
     }
   };
 
-  window.stopAgentCall = async () => {
-    try {
-      if (conversation) {
-        await conversation.endSession();
-        conversation = null;
-      }
-    } catch (e) {}
-    resetCallUI();
-    window.syncFromN8n();
+  window.startVapiCall = async () => {
+    if (inCall) return;
+    document.getElementById("liveTranscript").innerText = "Connecting to Naina...";
+    await vapi.start(VAPI_ASSISTANT_ID);
   };
+  window.stopVapiCall = () => { vapi.stop(); resetCallUI(); window.syncFromBackend(); };
+  window.toggleMute = () => { isMuted = !isMuted; vapi.setMuted(isMuted); document.getElementById("muteBtn").innerHTML = isMuted ? "🔊 Unmute" : "🔇 Mute"; };
 
-  window.toggleMute = () => {
-    isMuted = !isMuted;
-    try {
-      if (conversation && typeof conversation.setMicMuted === 'function') {
-        conversation.setMicMuted(isMuted);
+  vapi.on("call-start", () => {
+    inCall = true; callSeconds = 0;
+    liveDraft = { Name:"Guest on Call", Day:"Today", Time:"Listening...", Guests:"--", Table:"Checking..." };
+    renderDashboard();
+    document.getElementById("callHeaderTitle").innerText = "🟢 Live Call Connected · Naina";
+    document.getElementById("callerDisplay").innerText = "Speaking with Naina...";
+    document.getElementById("answerBtn").classList.remove("pulsing");
+    if (timerInterval) clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      callSeconds++;
+      document.getElementById("callTimer").innerText = String(Math.floor(callSeconds/60)).padStart(2,"0") + ":" + String(callSeconds%60).padStart(2,"0");
+    }, 1000);
+  });
+
+  vapi.on("call-end", () => { resetCallUI(); window.syncFromBackend(); });
+
+  vapi.on("message", (msg) => {
+    if (msg.type === "transcript" && msg.transcriptType === "final") {
+      document.getElementById("liveTranscript").innerText = (msg.role === "assistant" ? "Naina" : "Guest") + ': "' + msg.transcript + '"';
+      if (msg.role === "assistant" && /\b(goodbye|bye|have a wonderful|take care|namaste)\b/i.test(msg.transcript)) {
+        setTimeout(() => { if (inCall) window.stopVapiCall(); }, 2800);
       }
-    } catch (e) {}
-    document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
-  };
+    }
+    if (msg.type === "tool-calls") {
+      const tc = msg.toolCalls?.[0] || msg.toolWithToolCallList?.[0];
+      const fn = tc?.function?.name;
+      const args = typeof tc?.function?.arguments === "string" ? JSON.parse(tc.function.arguments || "{}") : (tc?.function?.arguments || {});
+      if (fn === "check_table") {
+        liveDraft = { Name:"Guest on Call", Day:args.day||"Today", Time:args.time||"Checking...", Guests:args.guests||2, Occasion:args.occasion||"Casual", Table:"Checking..." };
+        const dm = extractDayMonth(args.day); if (dm) selectedDateFilter = dm;
+        renderDashboard();
+      }
+      if (fn === "book_table") {
+        bookings.push({ Booking_ID:"SC-"+Math.floor(100+Math.random()*900), Day:args.day||"Today", date_iso:args.date_iso||"", Time:args.time||"", Guests:args.guests||2, Table:args.table||"Table 7", Name:args.guest||"Guest", Email:args.email||"", Occasion:args.occasion||"Casual", Special_Notes:args.special_notes||"Standard", Status:"Confirmed" });
+        liveDraft = null; saveLocal();
+        const dm = extractDayMonth(args.day); if (dm) selectedDateFilter = dm;
+        document.getElementById("floorSyncBadge").innerText = "● Table Booked!";
+        document.getElementById("emailTime").innerText = "Sent just now";
+        renderDashboard();
+        setTimeout(window.syncFromBackend, 2000);
+      }
+    }
+  });
 
   renderDashboard();
-  window.syncFromN8n();
+  window.syncFromBackend();
 </script>
 </body>
 </html>
