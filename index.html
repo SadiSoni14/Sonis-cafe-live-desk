@@ -293,7 +293,6 @@
     background: #9f1239; color: #fff; white-space: nowrap; z-index: 3;
   }
 
-  /* Rich Floating Hover Tooltip for Complete Booking Info */
   #tableHoverTooltip {
     position: fixed;
     z-index: 9999;
@@ -402,12 +401,10 @@
 </head>
 <body>
 
-<!-- Floating Hover Tooltip -->
 <div id="tableHoverTooltip"></div>
 
 <div class="app-shell">
 
-  <!-- Left Botanical Forest Sidebar -->
   <aside class="sidebar">
     <div>
       <div class="brand-lockup">
@@ -419,7 +416,7 @@
       <nav class="nav-list">
         <div class="nav-item active" onclick="selectCalendarDate('ALL')">🏠 Dashboard</div>
         <div class="nav-item" onclick="selectCalendarDate('ALL')">🪑 Tables (8)</div>
-        <div class="nav-item" onclick="selectCalendarDate('29 Dec')">🗓️ Schedule</div>
+        <div class="nav-item" onclick="selectCalendarDate('30 Dec')">🗓️ Schedule</div>
         <div class="nav-item">📊 Live Ledger</div>
         <div class="nav-item">✉️ Confirmations</div>
       </nav>
@@ -431,10 +428,8 @@
     </div>
   </aside>
 
-  <!-- Main Right Content -->
   <main class="workspace">
 
-    <!-- Top Row -->
     <div class="top-row">
       <div class="card call-banner">
         <div class="caller-info">
@@ -447,33 +442,31 @@
         </div>
         <div class="call-controls-inline">
           <span class="timer-pill sans-num" id="callTimer">00:00</span>
-          <button class="btn-pill btn-answer pulsing" id="answerBtn" onclick="startVapiCall()">📞 Answer</button>
+          <button class="btn-pill btn-answer pulsing" id="answerBtn" onclick="startAgentCall()">📞 Answer</button>
           <button class="btn-pill btn-mute" id="muteBtn" onclick="toggleMute()">🔇 Mute</button>
-          <button class="btn-pill btn-decline" id="declineBtn" onclick="stopVapiCall()">📵 End</button>
+          <button class="btn-pill btn-decline" id="declineBtn" onclick="stopAgentCall()">📵 End</button>
         </div>
       </div>
 
       <div class="card" style="padding:10px 14px">
         <div style="font-size:13px;font-weight:700">Quick Actions</div>
         <div class="qa-grid">
-          <div class="qa-tile" onclick="startVapiCall()">📞 New Call</div>
-          <div class="qa-tile" onclick="syncFromN8n()">🔄 Sync Live</div>
+          <div class="qa-tile" onclick="startAgentCall()">📞 New Call</div>
+          <div class="qa-tile" onclick="syncFromBackend()">🔄 Sync Live</div>
         </div>
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
-        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Mon, 28 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">10:09 PM</div>
+        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Tue, 29 Dec 2026</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">02:31 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
 
-    <!-- Middle Row -->
     <div class="mid-row" id="floorSection">
-      <!-- Center Sunlit Botanical Cafe Floor Map -->
       <div class="cafe-interior">
         <div class="cafe-header-bar">
-          <span style="font-size:12px;font-weight:600;color:#a7f3d0" id="viewingDateLabel">🪟 Viewing: All Upcoming Dates</span>
+          <span style="font-size:12px;font-weight:600;color:#a7f3d0" id="viewingDateLabel">🪟 Viewing: All Active Bookings</span>
           <span style="font-size:19px;font-weight:700;letter-spacing:0.4px">Soni's Cafe</span>
           <div class="kpi-chips">
             <span class="kpi-chip">🪑 Total: 8</span>
@@ -580,7 +573,6 @@
         </div>
       </div>
 
-      <!-- RIGHT COLUMN -->
       <div class="right-stack">
         <div class="booking-details-card">
           <div class="bd-header">
@@ -614,7 +606,6 @@
       </div>
     </div>
 
-    <!-- Bottom Row -->
     <div class="bot-row">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center">
@@ -660,17 +651,14 @@
 </div>
 
 <script type="module">
-  // Safe URL builders so paths never truncate on copy-paste
-  const vapiSdkUrl = ["https:/", "esm.sh", "@vapi-ai", "web"].join("/");
-  const N8N_GET_WEBHOOK_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
+  const elevenSdkUrl = ["https:/", "esm.sh", "@11labs", "client"].join("/");
+  const SIGNED_URL_ENDPOINT = "/api/signed-url";
+  const BACKEND_WEBHOOK_URL = "/api/webhook";
 
-  const VAPI_PUBLIC_KEY   = "a821deed-229d-480b-b64f-f27a20345e3a";
-  const VAPI_ASSISTANT_ID = "37d7ec52-c494-454b-808d-392ffab2d0f2";
+  const { Conversation } = await import(elevenSdkUrl);
 
-  const { default: Vapi } = await import(vapiSdkUrl);
-  const vapi = new Vapi(VAPI_PUBLIC_KEY);
-
-  const STORAGE_KEY = "sonis_cafe_bookings_v2";
+  const STORAGE_KEY = "sonis_cafe_bookings_v3";
+  let conversation = null;
   let inCall = false;
   let isMuted = false;
   let callSeconds = 0;
@@ -680,16 +668,13 @@
   let selectedDateFilter = "ALL";
   let currentTableBookingsMap = {};
 
-  // Load saved bookings from localStorage immediately so red tables persist on refresh
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     if (Array.isArray(saved)) bookings = saved;
   } catch (e) {}
 
   function saveLocalBookings() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-    } catch (e) {}
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings)); } catch (e) {}
   }
 
   function extractDayMonth(dayStr) {
@@ -730,6 +715,7 @@
 
   function updateClock() {
     const now = new Date();
+    document.getElementById('dateDisplay').innerText = now.toLocaleDateString('en-US', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' });
     document.getElementById('clockDisplay').innerText = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   }
   setInterval(updateClock, 1000);
@@ -770,7 +756,7 @@
     document.getElementById('detGuests').innerText = `${item.Guests || '--'} Guests${item.Occasion ? ` (${item.Occasion})` : ''}`;
     document.getElementById('detTable').innerText = item.Table || 'Selecting table...';
     document.getElementById('detName').innerText = gName;
-    document.getElementById('detEmail').innerText = item.Email || (isDraft ? 'Collecting email...' : 'Confirmed via Vapi');
+    document.getElementById('detEmail').innerText = item.Email || (isDraft ? 'Collecting email...' : 'Confirmed via ElevenLabs');
     document.getElementById('detNotes').innerText = item.Special_Notes || 'Standard Table Setup';
 
     if (isDraft) {
@@ -869,7 +855,6 @@
 
   window.showBookingDetail = (b) => updateBookingDetailsCard(b, false);
 
-  // Hover Tooltip Listeners on Every Table Zone
   const tooltip = document.getElementById('tableHoverTooltip');
   const tableSpecs = {
     T7: "Table 7 · Window Corner (2 Seats)",
@@ -907,9 +892,7 @@
       tooltip.style.left = Math.min(window.innerWidth - 285, e.clientX + 14) + 'px';
       tooltip.style.top = Math.min(window.innerHeight - 175, e.clientY + 14) + 'px';
     });
-    zone.addEventListener('mouseleave', () => {
-      tooltip.style.display = 'none';
-    });
+    zone.addEventListener('mouseleave', () => { tooltip.style.display = 'none'; });
     zone.addEventListener('click', () => {
       if (currentTableBookingsMap[code]) updateBookingDetailsCard(currentTableBookingsMap[code], false);
     });
@@ -933,9 +916,9 @@
     renderDashboard();
   }
 
-  window.syncFromN8n = async () => {
+  window.syncFromBackend = async () => {
     try {
-      const res = await fetch(N8N_GET_WEBHOOK_URL);
+      const res = await fetch(BACKEND_WEBHOOK_URL);
       if (!res.ok) return;
       const data = await res.json();
       const rows = Array.isArray(data) ? data : (data.bookings || []);
@@ -950,111 +933,89 @@
     } catch (e) {}
   };
 
-  vapi.on('call-start', () => {
-    inCall = true;
-    callSeconds = 0;
-    liveDraft = { Name: 'Guest on Call', Day: 'Today', Time: 'Listening...', Guests: '--', Table: 'Checking...' };
-    renderDashboard();
+  window.startAgentCall = async () => {
+    if (inCall) return;
+    try {
+      document.getElementById('liveTranscript').innerText = 'Authenticating secure session with Naina...';
+      await navigator.mediaDevices.getUserMedia({ audio: true });
 
-    document.getElementById('callHeaderTitle').innerText = '🟢 Live Call Connected · Naina';
-    document.getElementById('callerDisplay').innerText = 'Speaking with Naina...';
-    document.getElementById('answerBtn').classList.remove('pulsing');
-    if (timerInterval) clearInterval(timerInterval);
-    timerInterval = setInterval(() => {
-      callSeconds++;
-      const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
-      const s = String(callSeconds % 60).padStart(2, '0');
-      document.getElementById('callTimer').innerText = `${m}:${s}`;
-    }, 1000);
-  });
+      const tokenRes = await fetch(SIGNED_URL_ENDPOINT);
+      const { signedUrl, error } = await tokenRes.json();
+      if (!signedUrl) throw new Error(error || 'Failed to obtain secure session URL');
 
-  vapi.on('call-end', () => {
-    resetCallUI();
-    window.syncFromN8n();
-  });
-
-  vapi.on('message', (msg) => {
-    if (msg.type === 'transcript' && msg.transcriptType === 'final') {
-      const who = msg.role === 'assistant' ? 'Naina' : 'Guest';
-      document.getElementById('liveTranscript').innerText = `${who}: "${msg.transcript}"`;
-
-      // Automatically hang up 2.5 seconds after Naina says goodbye
-      if (msg.role === 'assistant' && /\b(goodbye|bye|have a wonderful|take care)\b/i.test(msg.transcript)) {
-        setTimeout(() => {
-          if (inCall) window.stopVapiCall();
-        }, 2500);
-      }
-    }
-
-    const calls = msg.toolCalls || msg.toolCallList || [];
-    if ((msg.type === 'tool-calls' || calls.length > 0) && Array.isArray(calls)) {
-      calls.forEach(tc => {
-        const fn = tc.function?.name || tc.name;
-        const rawArgs = tc.function?.arguments ?? tc.arguments ?? {};
-        const args = typeof rawArgs === 'string' ? JSON.parse(rawArgs) : rawArgs;
-
-        if (fn === 'check_table') {
-          liveDraft = {
-            Name: args.guest || args.name || (liveDraft?.Name || 'Guest on Call'),
-            Day: args.day || args.date || 'Today',
-            Time: args.time || '--:--',
-            Guests: args.guests || args.party_size || 2,
-            Occasion: args.occasion || 'Casual',
-            Table: args.table || 'Matching best table...',
-            Email: args.email || 'Confirming before mail...',
-            Special_Notes: args.special_notes || 'Checking availability...'
-          };
+      conversation = await Conversation.startSession({
+        signedUrl,
+        onConnect: () => {
+          inCall = true;
+          callSeconds = 0;
+          liveDraft = { Name: 'Guest on Call', Day: 'Today', Time: 'Listening...', Guests: '--', Table: 'Checking...' };
           renderDashboard();
-          const el = findTableEl(args.table || 'Table 7');
-          if (el) el.classList.add('checking');
-          document.getElementById('floorSyncBadge').innerText = '🔍 Checking Floor...';
-        }
 
-        if (fn === 'book_table') {
-          liveDraft = null;
-          const bookedDay = args.day || args.date || 'Mon, 28 Dec';
-          const newBooking = {
-            Booking_ID: `SC-${Math.floor(2045 + Math.random() * 900)}`,
-            Name: args.guest || args.name || 'Guest',
-            Email: args.email || 'sadisoni014@gmail.com',
-            Day: bookedDay,
-            date_iso: args.date_iso || '',
-            Time: args.time || '7:00 PM',
-            Guests: args.guests || 2,
-            Occasion: args.occasion || 'Casual',
-            Table: args.table || 'Table 7',
-            Special_Notes: args.special_notes || 'Standard setup',
-            Status: 'Confirmed'
-          };
-          bookings.push(newBooking);
-          saveLocalBookings();
-          selectedDateFilter = 'ALL';
-          document.getElementById('floorSyncBadge').innerText = `● ${newBooking.Table} Booked!`;
-          document.getElementById('emailTime').innerText = 'Sent just now';
-          renderDashboard();
-          setTimeout(window.syncFromN8n, 2500);
+          document.getElementById('callHeaderTitle').innerText = '🟢 Live Call Connected · Naina';
+          document.getElementById('callerDisplay').innerText = 'Speaking with Naina...';
+          document.getElementById('answerBtn').classList.remove('pulsing');
+          if (timerInterval) clearInterval(timerInterval);
+          timerInterval = setInterval(() => {
+            callSeconds++;
+            const m = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+            const s = String(callSeconds % 60).padStart(2, '0');
+            document.getElementById('callTimer').innerText = `${m}:${s}`;
+          }, 1000);
+        },
+        onDisconnect: () => {
+          conversation = null;
+          resetCallUI();
+          window.syncFromBackend();
+        },
+        onMessage: (msg) => {
+          const text = msg.message || msg.text || '';
+          const isAgent = msg.source === 'ai' || msg.role === 'assistant';
+          if (text) {
+            document.getElementById('liveTranscript').innerText = `${isAgent ? 'Naina' : 'Guest'}: "${text}"`;
+
+            if (isAgent && /SC-\d+/i.test(text)) {
+              document.getElementById('floorSyncBadge').innerText = '● Table Booked!';
+              document.getElementById('emailTime').innerText = 'Sent just now';
+              setTimeout(window.syncFromBackend, 1500);
+            }
+
+            if (isAgent && /\b(goodbye|bye|have a wonderful|take care|namaste)\b/i.test(text)) {
+              setTimeout(() => { if (inCall) window.stopAgentCall(); }, 2800);
+            }
+          }
+        },
+        onError: (err) => {
+          document.getElementById('liveTranscript').innerText = `Connection notice: ${err?.message || err}`;
         }
       });
+    } catch (err) {
+      document.getElementById('liveTranscript').innerText = `Session error: ${err.message}`;
     }
-  });
+  };
 
-  window.startVapiCall = async () => {
-    document.getElementById('liveTranscript').innerText = 'Connecting microphone to Naina...';
-    await vapi.start(VAPI_ASSISTANT_ID);
-  };
-  window.stopVapiCall = () => {
-    try { vapi.stop(); } catch (e) {}
+  window.stopAgentCall = async () => {
+    try {
+      if (conversation) {
+        await conversation.endSession();
+        conversation = null;
+      }
+    } catch (e) {}
     resetCallUI();
-    window.syncFromN8n();
+    window.syncFromBackend();
   };
+
   window.toggleMute = () => {
     isMuted = !isMuted;
-    vapi.setMuted(isMuted);
+    try {
+      if (conversation && typeof conversation.setMicMuted === 'function') {
+        conversation.setMicMuted(isMuted);
+      }
+    } catch (e) {}
     document.getElementById('muteBtn').innerHTML = isMuted ? '🔊 Unmute' : '🔇 Mute';
   };
 
   renderDashboard();
-  window.syncFromN8n();
+  window.syncFromBackend();
 </script>
 </body>
 </html>
