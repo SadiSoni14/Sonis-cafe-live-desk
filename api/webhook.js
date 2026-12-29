@@ -1,7 +1,7 @@
 const N8N_BASE = ["https:/", "sadis.app.n8n.cloud", "webhook"].join("/");
 const GAS_URL  = "PASTE_YOUR_FULL_GOOGLE_APPS_SCRIPT_EXEC_URL";
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -45,7 +45,9 @@ export default async function handler(req, res) {
       const spokenResult = data?.results?.[0]?.result;
       return res.status(200).json(spokenResult ? { ...data, result: spokenResult } : data);
     }
-  } catch (err) {}
+  } catch (err) {
+    // n8n expired, timed out, or unavailable -> fall through to Google Apps Script
+  }
 
   // 2. Fallback: Forever-free Google Apps Script backup
   try {
@@ -61,4 +63,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(502).json({ error: "Both primary n8n and fallback failed", details: err.message });
   }
-}
+};
