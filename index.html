@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Soni's Cafe · Botanical Sage & Coastal Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
 <link rel="preconnect" href="https://googleapis.com">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
@@ -458,7 +459,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Tue, 29 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">06:55 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800;line-height:1.15" id="clockDisplay">07:00 PM</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -656,9 +657,8 @@
   const SIGNED_URL_ENDPOINT = "/api/signed-url";
   const N8N_GET_WEBHOOK_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
 
-  const { Conversation } = await import(elevenSdkUrl);
-
-  const STORAGE_KEY = "sonis_cafe_bookings_v7";
+  const STORAGE_KEY = "sonis_cafe_bookings_v8";
+  let ConversationClass = null;
   let conversation = null;
   let inCall = false;
   let isMuted = false;
@@ -940,6 +940,11 @@
       document.getElementById('liveTranscript').innerText = 'Connecting microphone & session with Naina...';
       await navigator.mediaDevices.getUserMedia({ audio: true });
 
+      if (!ConversationClass) {
+        const sdk = await import(elevenSdkUrl);
+        ConversationClass = sdk.Conversation;
+      }
+
       let sessionConfig = { agentId: ELEVENLABS_AGENT_ID, connectionType: "webrtc" };
       try {
         const tokenRes = await fetch(SIGNED_URL_ENDPOINT);
@@ -947,12 +952,12 @@
         if (tokenRes.ok && ct.includes("application/json")) {
           const tokenData = await tokenRes.json();
           if (tokenData.signedUrl) {
-            sessionConfig = { signedUrl: tokenData.signedUrl, connectionType: "webrtc" };
+            sessionConfig = { signedUrl: tokenData.signedUrl, connectionType: "websocket" };
           }
         }
       } catch (e) {}
 
-      conversation = await Conversation.startSession({
+      conversation = await ConversationClass.startSession({
         ...sessionConfig,
         onConnect: () => {
           inCall = true;
