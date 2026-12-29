@@ -28,10 +28,10 @@ module.exports = async function handler(req, res) {
     };
   }
 
-  // 1. Primary: Run n8n Cloud workflow first while active
+  // 1. Try n8n Cloud first (fast 2.5s timeout so Naina never stalls)
   try {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
+    const timer = setTimeout(() => controller.abort(), 2500);
     const n8nRes = await fetch(n8nEndpoint, {
       method: req.method,
       headers: { "Content-Type": "application/json" },
@@ -43,13 +43,13 @@ module.exports = async function handler(req, res) {
     if (n8nRes.ok) {
       const data = await n8nRes.json();
       const spokenResult = data?.results?.[0]?.result;
-      return res.status(200).json(spokenResult ? { ...data, result: spokenResult } : data);
+      if (spokenResult || isGet) {
+        return res.status(200).json(spokenResult ? { result: spokenResult } : data);
+      }
     }
-  } catch (err) {
-    // n8n expired, timed out, or unavailable -> fall through to Google Apps Script
-  }
+  } catch (err) {}
 
-  // 2. Fallback: Forever-free Google Apps Script backup
+  // 2. Instant Failover to Google Apps Script (Books Sheet + Calendar + Sends Gmail)
   try {
     const gasRes = await fetch(GAS_URL, {
       method: req.method,
@@ -59,8 +59,8 @@ module.exports = async function handler(req, res) {
     });
     const gasData = await gasRes.json();
     const spokenResult = gasData?.results?.[0]?.result;
-    return res.status(200).json(spokenResult ? { ...gasData, result: spokenResult } : gasData);
+    return res.status(200).json(spokenResult ? { result: spokenResult } : gasData);
   } catch (err) {
-    return res.status(502).json({ error: "Both primary n8n and fallback failed", details: err.message });
+    return res.status(502).json({ result: "Sorry, could not reach the booking desk right now." });
   }
 };
