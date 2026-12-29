@@ -45,9 +45,7 @@ export default async function handler(req, res) {
       const spokenResult = data?.results?.[0]?.result;
       return res.status(200).json(spokenResult ? { ...data, result: spokenResult } : data);
     }
-  } catch (err) {
-    // n8n expired, timed out, or unavailable -> fall through to Google Apps Script
-  }
+  } catch (err) {}
 
   // 2. Fallback: Forever-free Google Apps Script backup
   try {
