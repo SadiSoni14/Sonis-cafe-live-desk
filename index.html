@@ -8,98 +8,511 @@
 <link rel="preconnect" href="https://googleapis.com">
 <link href="https://googleapis.com" rel="stylesheet">
 <style>
-  :root { --forest-nav:#133128; --forest-deep:#0c221b; --card-bg:#fcfefd; --card-soft:#f0f6f3; --border:#cfe0d7; --teal-accent:#1d6f5c; --green:#1f8a5b; --green-soft:#dff4ea; --coral:#e04f5f; --sky:#0284c7; --sky-soft:#e0f2fe; --amber:#d97706; --amber-soft:#fef3c7; --text:#132620; --muted:#556e65; --shadow:0 10px 26px rgba(19,49,40,.08); }
-  * { box-sizing:border-box; font-family:'Playfair Display',Georgia,serif; }
-  .sans-num { font-family:'Plus Jakarta Sans',system-ui,sans-serif; font-variant-numeric:tabular-nums; }
-  html, body { margin:0; height:100vh; overflow:hidden; background:linear-gradient(135deg,#dfece6 0%,#eef5f2 50%,#dce9ef 100%); color:var(--text); padding:10px 14px; }
-  @media (max-width:1180px){ html,body{ height:auto; overflow-x:hidden; overflow-y:auto; padding:8px; } }
-  .app-shell { display:grid; grid-template-columns:265px minmax(0,1fr); gap:14px; max-width:1620px; height:100%; margin:0 auto; }
-  @media (max-width:1180px){ .app-shell{ grid-template-columns:1fr; height:auto; } }
-  .sidebar { background:linear-gradient(180deg,var(--forest-nav) 0%,var(--forest-deep) 100%); color:#eaf4f0; border-radius:24px; padding:16px 14px; display:flex; flex-direction:column; justify-content:space-between; gap:12px; box-shadow:0 14px 32px rgba(12,34,27,.22); height:100%; min-height:0; }
-  @media (max-width:1180px){ .sidebar{ height:auto; } }
-  .brand-lockup { text-align:center; padding-bottom:11px; border-bottom:1px solid rgba(255,255,255,.12); flex-shrink:0; }
-  .brand-name { font-size:27px; font-weight:700; line-height:1.05; color:#fff; }
-  .brand-tagline { font-size:11px; font-style:italic; color:#a7c7bc; margin-top:4px; }
-  .naina-agent-box { background:rgba(255,255,255,.07); border:1px solid rgba(167,243,208,.22); border-radius:18px; padding:12px; display:flex; flex-direction:column; gap:10px; flex:1 1 auto; min-height:0; }
-  .naina-profile-row { display:flex; align-items:center; gap:10px; }
-  .naina-avatar { width:46px; height:46px; border-radius:14px; flex-shrink:0; background:linear-gradient(135deg,#10b981 0%,#0284c7 100%); color:#fff; display:grid; place-items:center; font-size:22px; font-weight:700; position:relative; }
-  .online-dot { position:absolute; bottom:-2px; right:-2px; width:12px; height:12px; border-radius:50%; background:#22c55e; border:2px solid var(--forest-nav); }
-  .naina-controls { display:flex; align-items:center; justify-content:space-between; gap:6px; background:rgba(0,0,0,.24); padding:7px 9px; border-radius:14px; }
-  .timer-pill { font-size:12.5px; font-weight:700; color:#d1fae5; padding:4px 8px; border-radius:8px; background:rgba(255,255,255,.08); }
-  .icon-btn-group { display:flex; align-items:center; gap:6px; }
-  .icon-call-btn { width:38px; height:38px; border:none; border-radius:50%; color:#fff; font-size:16px; cursor:pointer; display:grid; place-items:center; transition:transform .18s ease; }
-  .icon-call-btn:hover { transform:scale(1.07); }
-  .btn-pick { background:linear-gradient(135deg,#10b981 0%,#059669 100%); }
-  .btn-mute { background:#334155; }
-  .btn-cut { background:linear-gradient(135deg,#f43f5e 0%,#be123c 100%); }
-  .btn-pick.pulsing { animation:ringPulse 1.4s infinite; }
-  @keyframes ringPulse { 0%{box-shadow:0 0 0 0 rgba(16,185,129,.65)} 70%{box-shadow:0 0 0 10px rgba(16,185,129,0)} 100%{box-shadow:0 0 0 0 rgba(16,185,129,0)} }
-  .chat-feed { flex:1 1 auto; min-height:150px; max-height:100%; overflow-y:auto; background:rgba(8,24,19,.55); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:9px; display:flex; flex-direction:column; gap:7px; }
-  @media (max-width:1180px){ .chat-feed{ max-height:210px; } }
-  .chat-bubble { padding:7px 10px; border-radius:12px; font-size:12px; line-height:1.38; max-width:92%; word-wrap:break-word; }
-  .chat-bubble.ai { background:rgba(16,185,129,.18); border:1px solid rgba(110,231,183,.28); color:#ecfdf5; align-self:flex-start; }
-  .chat-bubble.user { background:rgba(56,189,248,.22); border:1px solid rgba(125,211,252,.3); color:#f0f9ff; align-self:flex-end; }
-  .chat-sender { font-size:10px; font-weight:700; opacity:.78; margin-bottom:2px; display:block; }
-  .sidebar-footer { text-align:center; padding-top:9px; border-top:1px solid rgba(255,255,255,.12); flex-shrink:0; }
-  .workspace { display:grid; grid-template-rows:74px minmax(0,1fr) 166px; gap:10px; height:100%; min-height:0; min-width:0; }
-  @media (max-width:1180px){ .workspace{ grid-template-rows:auto auto auto; height:auto; } }
-  .card { background:var(--card-bg); border:1px solid var(--border); border-radius:20px; padding:10px 15px; box-shadow:var(--shadow); min-width:0; }
-  .top-row { display:grid; grid-template-columns:minmax(0,1.75fr) 235px 185px; gap:12px; min-width:0; }
-  @media (max-width:1180px){ .top-row{ grid-template-columns:1fr 1fr; } }
-  @media (max-width:680px){ .top-row{ grid-template-columns:1fr; } }
-  .desk-status-banner { display:flex; align-items:center; justify-content:space-between; gap:12px; background:linear-gradient(90deg,#f7fcfa 0%,#eef7fa 100%); }
-  .qa-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-top:5px; }
-  .qa-tile { background:var(--card-soft); border:1px solid var(--border); border-radius:11px; padding:6px 5px; text-align:center; font-size:12px; font-weight:700; cursor:pointer; }
-  .qa-tile:hover { background:#dcece5; }
-  .mid-row { display:grid; grid-template-columns:minmax(0,1fr) 320px; gap:12px; min-height:0; }
-  @media (max-width:1180px){ .mid-row{ grid-template-columns:1fr; } }
-  .cafe-interior { background:linear-gradient(rgba(29,111,92,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(29,111,92,.06) 1px,transparent 1px),linear-gradient(180deg,#e8f3ee 0%,#dcebe5 100%); background-size:26px 26px; border:2px solid #2b6e5c; border-radius:20px; padding:9px 13px; display:flex; flex-direction:column; justify-content:space-between; min-height:0; }
-  .cafe-header-bar { background:linear-gradient(180deg,#163a30 0%,#0e2720 100%); color:#ecfdf5; border-radius:12px; padding:6px 14px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px; border:1px solid #3c8c76; }
-  .kpi-chips { display:flex; flex-wrap:wrap; gap:6px; }
-  .kpi-chip { background:rgba(255,255,255,.12); padding:3px 10px; border-radius:999px; font-size:11.5px; font-weight:600; }
-  .real-cafe-layout { display:grid; grid-template-columns:1fr 1fr 1.15fr 140px; grid-template-rows:repeat(3,1fr); gap:9px; flex:1; min-height:290px; }
-  @media (max-width:780px){ .real-cafe-layout{ grid-template-columns:repeat(2,1fr); grid-template-rows:auto; } .outdoor-deck{ grid-column:span 2!important; grid-row:auto!important; padding:14px 8px; } .sz-8-xl{ width:140px!important; height:64px!important; } }
-  .room-zone { background:rgba(255,255,255,.76); border:1.5px dashed #7fb3a2; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; padding:14px 5px 22px 5px; }
-  .room-zone.is-booked { cursor:pointer; }
-  .zone-caption { position:absolute; bottom:4px; font-size:9.5px; font-weight:700; color:#1d5748; background:rgba(232,245,240,.95); padding:1.5px 9px; border-radius:999px; }
-  .outdoor-deck { grid-column:4; grid-row:1/span 3; background:linear-gradient(180deg,#d1fae5 0%,#bae6fd 100%); border:2px solid #2b6e5c; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; }
-  .outdoor-deck.is-booked { cursor:pointer; }
-  .furniture-set { position:relative; display:flex; align-items:center; justify-content:center; }
-  .chair-dot { position:absolute; background:#274c43; border:1px solid #132620; border-radius:3px; z-index:1; }
+  :root {
+    --forest-nav: #133128;
+    --forest-deep: #0c221b;
+    --card-bg: #fcfefd;
+    --card-soft: #f0f6f3;
+    --border: #cfe0d7;
+    --teal-accent: #1d6f5c;
+    --green: #1f8a5b;
+    --green-soft: #dff4ea;
+    --coral: #e04f5f;
+    --sky: #0284c7;
+    --sky-soft: #e0f2fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --text: #132620;
+    --muted: #556e65;
+    --shadow: 0 10px 26px rgba(19, 49, 40, 0.08);
+  }
+  * { box-sizing: border-box; font-family: 'Playfair Display', Georgia, serif; }
+  .sans-num { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+  html, body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dfece6 0%, #eef5f2 50%, #dce9ef 100%);
+    color: var(--text);
+    padding: 10px 14px;
+  }
+  @media (max-width: 1180px) {
+    html, body { height: auto; overflow-x: hidden; overflow-y: auto; padding: 8px; }
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1620px;
+    height: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1180px) {
+    .app-shell { grid-template-columns: 1fr; height: auto; }
+  }
+
+  /* Dark Botanical Green Sidebar with Naina AI Host + Live Chat */
+  .sidebar {
+    background: linear-gradient(180deg, var(--forest-nav) 0%, var(--forest-deep) 100%);
+    color: #eaf4f0;
+    border-radius: 24px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 14px 32px rgba(12, 34, 27, 0.22);
+    height: 100%;
+    min-height: 0;
+  }
+  @media (max-width: 1180px) { .sidebar { height: auto; } }
+
+  .brand-lockup {
+    text-align: center;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .brand-name { font-size: 27px; font-weight: 700; line-height: 1.05; color: #ffffff; }
+  .brand-tagline { font-size: 11px; font-style: italic; color: #a7c7bc; margin-top: 4px; }
+
+  /* Naina Agent Card inside Dark Green Sidebar */
+  .naina-agent-box {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(167, 243, 208, 0.22);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .naina-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .naina-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 700;
+    position: relative;
+  }
+  .online-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid var(--forest-nav);
+  }
+  .naina-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.24);
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+  .timer-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #d1fae5;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .icon-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-call-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .icon-call-btn:hover { transform: scale(1.07); }
+  .btn-pick { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .btn-mute { background: #334155; }
+  .btn-cut { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
+  .btn-pick.pulsing { animation: ringPulse 1.4s infinite; }
+  @keyframes ringPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  /* Live Chat Transcript Feed */
+  .chat-feed {
+    flex: 1 1 auto;
+    min-height: 150px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: rgba(8, 24, 19, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  @media (max-width: 1180px) { .chat-feed { max-height: 210px; } }
+  .chat-bubble {
+    padding: 7px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.38;
+    max-width: 92%;
+    word-wrap: break-word;
+  }
+  .chat-bubble.ai {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(110, 231, 183, 0.28);
+    color: #ecfdf5;
+    align-self: flex-start;
+  }
+  .chat-bubble.user {
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    color: #f0f9ff;
+    align-self: flex-end;
+  }
+  .chat-sender {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.78;
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .sidebar-footer {
+    text-align: center;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  /* Right Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-rows: 74px minmax(0, 1fr) 166px;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-rows: auto auto auto; height: auto; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  /* Clean Top Status & Quick Controls Bar */
+  .top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) 235px 185px;
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (max-width: 1180px) {
+    .top-row { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 680px) {
+    .top-row { grid-template-columns: 1fr; }
+  }
+
+  .desk-status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(90deg, #f7fcfa 0%, #eef7fa 100%);
+  }
+  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 5px; }
+  .qa-tile {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 6px 5px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .qa-tile:hover { background: #dcece5; }
+
+  /* Middle Floor Plan + Right Booking Details */
+  .mid-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 12px;
+    min-height: 0;
+  }
+  @media (max-width: 1180px) {
+    .mid-row { grid-template-columns: 1fr; }
+  }
+
+  .cafe-interior {
+    background:
+      linear-gradient(rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, #e8f3ee 0%, #dcebe5 100%);
+    background-size: 26px 26px;
+    border: 2px solid #2b6e5c;
+    border-radius: 20px;
+    padding: 9px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .cafe-header-bar {
+    background: linear-gradient(180deg, #163a30 0%, #0e2720 100%);
+    color: #ecfdf5;
+    border-radius: 12px;
+    padding: 6px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    border: 1px solid #3c8c76;
+  }
+  .kpi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kpi-chip {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .real-cafe-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 140px;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 9px;
+    flex: 1;
+    min-height: 290px;
+  }
+  @media (max-width: 780px) {
+    .real-cafe-layout {
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: auto;
+    }
+    .outdoor-deck {
+      grid-column: span 2 !important;
+      grid-row: auto !important;
+      padding: 14px 8px;
+    }
+    .sz-8-xl { width: 140px !important; height: 64px !important; }
+  }
+
+  .room-zone {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1.5px dashed #7fb3a2;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 14px 5px 22px 5px;
+    cursor: pointer;
+  }
+  .zone-caption {
+    position: absolute;
+    bottom: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1d5748;
+    background: rgba(232, 245, 240, 0.95);
+    padding: 1.5px 9px;
+    border-radius: 999px;
+  }
+  .outdoor-deck {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    background: linear-gradient(180deg, #d1fae5 0%, #bae6fd 100%);
+    border: 2px solid #2b6e5c;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
+  .chair-dot { position: absolute; background: #274c43; border: 1px solid #132620; border-radius: 3px; z-index: 1; }
   .ch-l{width:8px;height:16px;left:-10px} .ch-r{width:8px;height:16px;right:-10px} .ch-t{width:16px;height:8px;top:-10px} .ch-b{width:16px;height:8px;bottom:-10px}
-  .wood-table { position:relative; z-index:2; background:#86efac; border:2px solid #15803d; color:#052e16; font-weight:700; display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(19,49,40,.14); transition:.25s; text-align:center; }
-  .wood-table small { font-size:9.5px; font-weight:600; font-style:italic; }
-  .sz-2-round{width:52px;height:52px;border-radius:50%;font-size:12px} .sz-2-sq{width:50px;height:48px;border-radius:11px;font-size:12px} .sz-4-med{width:72px;height:50px;border-radius:12px;font-size:12.5px} .sz-6-long{width:112px;height:50px;border-radius:13px;font-size:13px} .sz-8-xl{width:76px;height:185px;border-radius:15px;font-size:14px}
-  .wood-table.checking { background:linear-gradient(135deg,#38bdf8 0%,#0284c7 100%)!important; border:2.5px dashed #e0f2fe!important; color:#fff!important; transform:scale(1.07); box-shadow:0 0 16px rgba(2,132,199,.5); }
-  .wood-table.booked { background:linear-gradient(135deg,#fb7185 0%,#e11d48 100%)!important; border:2.5px solid #881337!important; color:#fff!important; }
-  @keyframes bookedGlow { 0%{box-shadow:0 0 0 0 rgba(225,29,72,.7)} 70%{box-shadow:0 0 0 11px rgba(225,29,72,0)} 100%{box-shadow:0 0 0 0 rgba(225,29,72,0)} }
-  .wood-table.active { background:linear-gradient(135deg,#f43f5e 0%,#be123c 100%)!important; border:2.5px solid #fff!important; color:#fff!important; transform:scale(1.06); animation:bookedGlow 1.6s infinite; }
-  .table-pill { margin-top:6px; font-size:9px; font-weight:700; padding:2px 8px; border-radius:999px; background:#9f1239; color:#fff; white-space:nowrap; z-index:3; }
-  .table-pill.best-match { background:#0369a1; }
-  #tableHoverTooltip { position:fixed; z-index:9999; pointer-events:none; display:none; min-width:220px; background:linear-gradient(180deg,#133128 0%,#0c221b 100%); color:#ecfdf5; border:1.5px solid #fda4af; border-radius:14px; padding:11px 14px; box-shadow:0 16px 36px rgba(12,34,27,.35); font-size:12px; line-height:1.45; white-space:pre-line; }
-  .cafe-bottom-strip { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px; margin-top:7px; padding:0 4px; }
-  .entrance-bar { background:#133128; color:#ecfdf5; font-size:11px; font-weight:700; padding:4px 18px; border-radius:999px; border:1px solid #3c8c76; }
-  .decor-pill { font-size:10.5px; font-weight:600; color:#133128; background:rgba(255,255,255,.88); padding:3px 11px; border-radius:999px; }
-  .right-stack { display:flex; flex-direction:column; gap:8px; min-height:0; height:100%; }
-  .booking-details-card { background:linear-gradient(180deg,#f7fcfa 0%,#eef7f3 100%); border:1.5px solid #b8d8cb; border-radius:18px; padding:10px 14px; box-shadow:var(--shadow); flex-shrink:0; }
-  .bd-header, .bd-body { display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  .guest-avatar-circle { width:44px; height:44px; border-radius:50%; flex-shrink:0; background:linear-gradient(135deg,#0ea5e9 0%,#10b981 100%); color:#fff; display:grid; place-items:center; font-size:20px; font-weight:700; border:2px solid #fff; }
-  .detail-row { display:flex; align-items:center; gap:6px; font-size:12px; margin-bottom:3px; font-weight:600; }
-  .status-pill-badge { display:inline-flex; align-items:center; gap:5px; padding:3px 11px; border-radius:999px; font-size:11.5px; font-weight:700; margin:2px 0 5px 0; background:var(--green-soft); color:var(--green); }
-  .status-pill-badge.collecting { background:var(--amber-soft); color:var(--amber); }
-  .upcoming-card { background:var(--card-bg); border:1px solid var(--border); border-radius:18px; padding:9px 13px; box-shadow:var(--shadow); flex:1 1 auto; min-height:120px; overflow-y:auto; }
-  .upcoming-item { display:flex; justify-content:space-between; align-items:center; padding:6px 10px; border-radius:10px; background:var(--card-soft); margin-bottom:5px; font-size:11.5px; cursor:pointer; }
-  .tag-status { padding:2px 8px; border-radius:7px; font-weight:700; font-size:10px; }
-  .bot-row { display:grid; grid-template-columns:1fr 1.35fr 1.15fr; gap:12px; }
-  @media (max-width:1180px){ .bot-row{ grid-template-columns:1fr; } }
-  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; text-align:center; font-size:11px; margin-top:5px; }
-  .cal-day { padding:4px 0; border-radius:7px; font-weight:600; color:var(--muted); cursor:pointer; }
-  .cal-day.has-b { background:var(--sky-soft); color:var(--sky); font-weight:700; }
-  .cal-day.selected { background:var(--coral)!important; color:#fff!important; font-weight:700; }
-  .mini-sheet { width:100%; border-collapse:collapse; font-size:11.5px; margin-top:5px; }
-  .mini-sheet th, .mini-sheet td { padding:5px 7px; border-bottom:1px solid var(--border); text-align:left; }
-  .mini-sheet th { background:var(--green-soft); color:var(--green); font-weight:700; }
-  .email-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid var(--border); font-size:12px; }
+
+  .wood-table {
+    position: relative;
+    z-index: 2;
+    background: #86efac;
+    border: 2px solid #15803d;
+    color: #052e16;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(19, 49, 40, 0.14);
+    transition: 0.25s;
+    text-align: center;
+  }
+  .wood-table small { font-size: 9.5px; font-weight: 600; font-style: italic; }
+  .sz-2-round{width:52px;height:52px;border-radius:50%;font-size:12px}
+  .sz-2-sq{width:50px;height:48px;border-radius:11px;font-size:12px}
+  .sz-4-med{width:72px;height:50px;border-radius:12px;font-size:12.5px}
+  .sz-6-long{width:112px;height:50px;border-radius:13px;font-size:13px}
+  .sz-8-xl{width:76px;height:185px;border-radius:15px;font-size:14px}
+
+  .wood-table.booked, .wood-table.active {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
+    border: 2.5px solid #881337 !important;
+    color: #ffffff !important;
+  }
+  .table-pill {
+    margin-top: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #9f1239;
+    color: #ffffff;
+    white-space: nowrap;
+    z-index: 3;
+  }
+
+  #tableHoverTooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    min-width: 220px;
+    background: linear-gradient(180deg, #133128 0%, #0c221b 100%);
+    color: #ecfdf5;
+    border: 1.5px solid #6ee7b7;
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: 0 16px 36px rgba(12, 34, 27, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+
+  .cafe-bottom-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; padding: 0 4px; }
+  .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
+  .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255, 255, 255, 0.88); padding: 3px 11px; border-radius: 999px; }
+
+  /* Right Booking Details & Upcoming Stack */
+  .right-stack { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; }
+  .booking-details-card {
+    background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
+    border: 1.5px solid #b8d8cb;
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .bd-header, .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .guest-avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    border: 2px solid #ffffff;
+  }
+  .detail-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 3px; font-weight: 600; }
+  .status-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 2px 0 5px 0;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .status-pill-badge.collecting { background: var(--amber-soft); color: var(--amber); }
+
+  .upcoming-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 9px 13px;
+    box-shadow: var(--shadow);
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow-y: auto;
+  }
+  .upcoming-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--card-soft);
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
+
+  /* Bottom Calendar + Live Ledger + Email Row */
+  .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
+  @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 5px; }
+  .cal-day { padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
+  .cal-day.selected { background: var(--coral) !important; color: #ffffff !important; font-weight: 700; }
+
+  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 5px; }
+  .mini-sheet th, .mini-sheet td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+  .mini-sheet th { background: var(--green-soft); color: var(--green); font-weight: 700; }
+
+  .email-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -107,6 +520,7 @@
 <div id="tableHoverTooltip"></div>
 
 <div class="app-shell">
+  <!-- Dark Green Sidebar with Naina AI Host + Live Chat -->
   <aside class="sidebar">
     <div class="brand-lockup">
       <div style="color:#7dd3fc;font-size:16px">🌿</div>
@@ -118,7 +532,7 @@
       <div class="naina-profile-row">
         <div class="naina-avatar">N<span class="online-dot"></span></div>
         <div style="min-width:0">
-          <div style="font-size:15px;font-weight:700;color:#fff">Naina · AI Host</div>
+          <div style="font-size:15px;font-weight:700;color:#ffffff">Naina · AI Host</div>
           <div style="font-size:11px;color:#a7f3d0" id="callHeaderTitle">Ready · English & Hindi</div>
         </div>
       </div>
@@ -132,12 +546,556 @@
         </div>
       </div>
 
-      <div class="chat-feed" id="chatFeed">
-        <div class="chat-bubble ai">
-          <span class="chat-sender">Naina</span>
-          Namaste! Tap the green phone button above to speak with me in English, Hindi, or Hinglish.
+      <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Soni's Cafe · Botanical Sage & Coastal Desk</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --forest-nav: #133128;
+    --forest-deep: #0c221b;
+    --card-bg: #fcfefd;
+    --card-soft: #f0f6f3;
+    --border: #cfe0d7;
+    --teal-accent: #1d6f5c;
+    --green: #1f8a5b;
+    --green-soft: #dff4ea;
+    --coral: #e04f5f;
+    --sky: #0284c7;
+    --sky-soft: #e0f2fe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --text: #132620;
+    --muted: #556e65;
+    --shadow: 0 10px 26px rgba(19, 49, 40, 0.08);
+  }
+  * { box-sizing: border-box; font-family: 'Playfair Display', Georgia, serif; }
+  .sans-num { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+  html, body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: linear-gradient(135deg, #dfece6 0%, #eef5f2 50%, #dce9ef 100%);
+    color: var(--text);
+    padding: 10px 14px;
+  }
+  @media (max-width: 1180px) {
+    html, body { height: auto; overflow-x: hidden; overflow-y: auto; padding: 8px; }
+  }
+
+  .app-shell {
+    display: grid;
+    grid-template-columns: 265px minmax(0, 1fr);
+    gap: 14px;
+    max-width: 1620px;
+    height: 100%;
+    margin: 0 auto;
+  }
+  @media (max-width: 1180px) {
+    .app-shell { grid-template-columns: 1fr; height: auto; }
+  }
+
+  /* Dark Botanical Green Sidebar with Naina AI Host + Live Chat */
+  .sidebar {
+    background: linear-gradient(180deg, var(--forest-nav) 0%, var(--forest-deep) 100%);
+    color: #eaf4f0;
+    border-radius: 24px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 14px 32px rgba(12, 34, 27, 0.22);
+    height: 100%;
+    min-height: 0;
+  }
+  @media (max-width: 1180px) { .sidebar { height: auto; } }
+
+  .brand-lockup {
+    text-align: center;
+    padding-bottom: 11px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+  .brand-name { font-size: 27px; font-weight: 700; line-height: 1.05; color: #ffffff; }
+  .brand-tagline { font-size: 11px; font-style: italic; color: #a7c7bc; margin-top: 4px; }
+
+  .naina-agent-box {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(167, 243, 208, 0.22);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .naina-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .naina-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 700;
+    position: relative;
+  }
+  .online-dot {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid var(--forest-nav);
+  }
+  .naina-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.24);
+    padding: 7px 9px;
+    border-radius: 14px;
+  }
+  .timer-pill {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #d1fae5;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .icon-btn-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .icon-call-btn {
+    width: 38px;
+    height: 38px;
+    border: none;
+    border-radius: 50%;
+    color: #ffffff;
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+  .icon-call-btn:hover { transform: scale(1.07); }
+  .btn-pick { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .btn-mute { background: #334155; }
+  .btn-cut { background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%); }
+  .btn-pick.pulsing { animation: ringPulse 1.4s infinite; }
+  @keyframes ringPulse {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  /* Live Chat Transcript Feed */
+  .chat-feed {
+    flex: 1 1 auto;
+    min-height: 150px;
+    max-height: 100%;
+    overflow-y: auto;
+    background: rgba(8, 24, 19, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  @media (max-width: 1180px) { .chat-feed { max-height: 210px; } }
+  .chat-bubble {
+    padding: 7px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 1.38;
+    max-width: 92%;
+    word-wrap: break-word;
+  }
+  .chat-bubble.ai {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(110, 231, 183, 0.28);
+    color: #ecfdf5;
+    align-self: flex-start;
+  }
+  .chat-bubble.user {
+    background: rgba(56, 189, 248, 0.22);
+    border: 1px solid rgba(125, 211, 252, 0.3);
+    color: #f0f9ff;
+    align-self: flex-end;
+  }
+  .chat-sender {
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0.78;
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .sidebar-footer {
+    text-align: center;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  /* Right Main Workspace */
+  .workspace {
+    display: grid;
+    grid-template-rows: 74px minmax(0, 1fr) 166px;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+  }
+  @media (max-width: 1180px) {
+    .workspace { grid-template-rows: auto auto auto; height: auto; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 15px;
+    box-shadow: var(--shadow);
+    min-width: 0;
+  }
+
+  .top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.75fr) 235px 185px;
+    gap: 12px;
+    min-width: 0;
+  }
+  @media (max-width: 1180px) { .top-row { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 680px) { .top-row { grid-template-columns: 1fr; } }
+
+  .desk-status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(90deg, #f7fcfa 0%, #eef7fa 100%);
+  }
+  .qa-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 5px; }
+  .qa-tile {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 6px 5px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .qa-tile:hover { background: #dcece5; }
+
+  .mid-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 12px;
+    min-height: 0;
+  }
+  @media (max-width: 1180px) { .mid-row { grid-template-columns: 1fr; } }
+
+  .cafe-interior {
+    background:
+      linear-gradient(rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(29, 111, 92, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, #e8f3ee 0%, #dcebe5 100%);
+    background-size: 26px 26px;
+    border: 2px solid #2b6e5c;
+    border-radius: 20px;
+    padding: 9px 13px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 0;
+  }
+  .cafe-header-bar {
+    background: linear-gradient(180deg, #163a30 0%, #0e2720 100%);
+    color: #ecfdf5;
+    border-radius: 12px;
+    padding: 6px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    border: 1px solid #3c8c76;
+  }
+  .kpi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kpi-chip {
+    background: rgba(255, 255, 255, 0.12);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .real-cafe-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.15fr 140px;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 9px;
+    flex: 1;
+    min-height: 290px;
+  }
+  @media (max-width: 780px) {
+    .real-cafe-layout { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .outdoor-deck { grid-column: span 2 !important; grid-row: auto !important; padding: 14px 8px; }
+    .sz-8-xl { width: 140px !important; height: 64px !important; }
+  }
+
+  .room-zone {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1.5px dashed #7fb3a2;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 14px 5px 22px 5px;
+    cursor: default;
+  }
+  .room-zone.is-booked { cursor: pointer; }
+  .zone-caption {
+    position: absolute;
+    bottom: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #1d5748;
+    background: rgba(232, 245, 240, 0.95);
+    padding: 1.5px 9px;
+    border-radius: 999px;
+  }
+  .outdoor-deck {
+    grid-column: 4;
+    grid-row: 1 / span 3;
+    background: linear-gradient(180deg, #d1fae5 0%, #bae6fd 100%);
+    border: 2px solid #2b6e5c;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: default;
+  }
+  .outdoor-deck.is-booked { cursor: pointer; }
+
+  .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
+  .chair-dot { position: absolute; background: #274c43; border: 1px solid #132620; border-radius: 3px; z-index: 1; }
+  .ch-l{width:8px;height:16px;left:-10px} .ch-r{width:8px;height:16px;right:-10px} .ch-t{width:16px;height:8px;top:-10px} .ch-b{width:16px;height:8px;bottom:-10px}
+
+  .wood-table {
+    position: relative;
+    z-index: 2;
+    background: #86efac;
+    border: 2px solid #15803d;
+    color: #052e16;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(19, 49, 40, 0.14);
+    transition: 0.25s;
+    text-align: center;
+  }
+  .wood-table small { font-size: 9.5px; font-weight: 600; font-style: italic; }
+  .sz-2-round{width:52px;height:52px;border-radius:50%;font-size:12px}
+  .sz-2-sq{width:50px;height:48px;border-radius:11px;font-size:12px}
+  .sz-4-med{width:72px;height:50px;border-radius:12px;font-size:12.5px}
+  .sz-6-long{width:112px;height:50px;border-radius:13px;font-size:13px}
+  .sz-8-xl{width:76px;height:185px;border-radius:15px;font-size:14px}
+
+  /* Distinct Booked Table Color */
+  .wood-table.booked, .wood-table.active {
+    background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
+    border: 2.5px solid #881337 !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35) !important;
+  }
+
+  /* Best Match Highlight during Search */
+  .wood-table.best-match {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+    border: 2.5px solid #78350f !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 8px 18px rgba(217, 119, 6, 0.35) !important;
+  }
+
+  .table-pill {
+    margin-top: 6px;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #9f1239;
+    color: #ffffff;
+    white-space: nowrap;
+    z-index: 3;
+  }
+  .table-pill.best-pill {
+    background: #92400e;
+    color: #fef3c7;
+  }
+
+  #tableHoverTooltip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    display: none;
+    min-width: 220px;
+    background: linear-gradient(180deg, #133128 0%, #0c221b 100%);
+    color: #ecfdf5;
+    border: 1.5px solid #fda4af;
+    border-radius: 14px;
+    padding: 11px 14px;
+    box-shadow: 0 16px 36px rgba(12, 34, 27, 0.35);
+    font-size: 12px;
+    line-height: 1.45;
+    white-space: pre-line;
+  }
+
+  .cafe-bottom-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin-top: 7px; padding: 0 4px; }
+  .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
+  .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255, 255, 255, 0.88); padding: 3px 11px; border-radius: 999px; }
+
+  .right-stack { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; }
+  .booking-details-card {
+    background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
+    border: 1.5px solid #b8d8cb;
+    border-radius: 18px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    flex-shrink: 0;
+  }
+  .bd-header, .bd-body { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .guest-avatar-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 700;
+    border: 2px solid #ffffff;
+  }
+  .detail-row { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 3px; font-weight: 600; }
+  .status-pill-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 2px 0 5px 0;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+  .status-pill-badge.collecting { background: var(--amber-soft); color: var(--amber); }
+
+  .upcoming-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 9px 13px;
+    box-shadow: var(--shadow);
+    flex: 1 1 auto;
+    min-height: 120px;
+    overflow-y: auto;
+  }
+  .upcoming-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--card-soft);
+    margin-bottom: 5px;
+    font-size: 11.5px;
+    cursor: pointer;
+  }
+  .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
+
+  .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
+  @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
+
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 11px; margin-top: 5px; }
+  .cal-day { padding: 4px 0; border-radius: 7px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .cal-day.has-b { background: var(--sky-soft); color: var(--sky); font-weight: 700; }
+  .cal-day.selected { background: var(--coral) !important; color: #ffffff !important; font-weight: 700; }
+
+  .mini-sheet { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 5px; }
+  .mini-sheet th, .mini-sheet td { padding: 5px 7px; border-bottom: 1px solid var(--border); text-align: left; }
+  .mini-sheet th { background: var(--green-soft); color: var(--green); font-weight: 700; }
+
+  .email-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div id="tableHoverTooltip"></div>
+
+<div class="app-shell">
+  <!-- Dark Green Sidebar with Naina AI Host + Live Chat -->
+  <aside class="sidebar">
+    <div class="brand-lockup">
+      <div style="color:#7dd3fc;font-size:16px">🌿</div>
+      <div class="brand-name">Soni's<br>Cafe</div>
+      <div class="brand-tagline">Eat · Connect · Celebrate</div>
+    </div>
+
+    <div class="naina-agent-box">
+      <div class="naina-profile-row">
+        <div class="naina-avatar">N<span class="online-dot"></span></div>
+        <div style="min-width:0">
+          <div style="font-size:15px;font-weight:700;color:#ffffff">Naina · AI Host</div>
+          <div style="font-size:11px;color:#a7f3d0" id="callHeaderTitle">Ready · English & Hindi</div>
         </div>
       </div>
+
+      <div class="naina-controls">
+        <span class="timer-pill sans-num" id="callTimer">00:00</span>
+        <div class="icon-btn-group">
+          <button class="icon-call-btn btn-pick pulsing" id="answerBtn" title="Start Call" onclick="startVapiCall()">📞</button>
+          <button class="icon-call-btn btn-mute" id="muteBtn" title="Mute / Unmute" onclick="toggleMute()">🔇</button>
+          <button class="icon-call-btn btn-cut" id="declineBtn" title="End Call" onclick="stopVapiCall()">📵</button>
+        </div>
+      </div>
+
+      <!-- Empty by default so only real live conversation appears -->
+      <div class="chat-feed" id="chatFeed"></div>
     </div>
 
     <div class="sidebar-footer">
@@ -145,6 +1103,7 @@
     </div>
   </aside>
 
+  <!-- Main Responsive Desk Workspace -->
   <main class="workspace">
     <div class="top-row">
       <div class="card desk-status-banner">
@@ -166,7 +1125,7 @@
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
         <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Wed, 30 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">07:12 PM</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">--:--</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -184,20 +1143,20 @@
         </div>
 
         <div class="real-cafe-layout">
-          <div class="room-zone" data-zone-table="T7"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-round" data-alt="T7" data-seats="2">T7<small>2p</small></div></div><div class="table-pill" id="pill-T7" style="display:none"></div><span class="zone-caption">🪟 Window Date</span></div>
-          <div class="room-zone" data-zone-table="T3"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T3" data-seats="2">T3<small>2p</small></div></div><div class="table-pill" id="pill-T3" style="display:none"></div><span class="zone-caption">🍵 Matcha Bar</span></div>
-          <div class="room-zone" data-zone-table="T8"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T8" data-seats="4">T8<small>4p · Garden</small></div></div><div class="table-pill" id="pill-T8" style="display:none"></div><span class="zone-caption">🌿 Garden View</span></div>
-          <div class="outdoor-deck" data-zone-table="Deck"><span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l" style="top:24%"></span><span class="chair-dot ch-l" style="top:50%"></span><span class="chair-dot ch-l" style="top:76%"></span><span class="chair-dot ch-r" style="top:24%"></span><span class="chair-dot ch-r" style="top:50%"></span><span class="chair-dot ch-r" style="top:76%"></span><div class="wood-table sz-8-xl" data-alt="Deck" data-seats="8">Deck<small>8 Seats<br>Large</small></div></div><div class="table-pill" id="pill-Deck" style="display:none"></div></div>
-          <div class="room-zone" data-zone-table="T12"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T12" data-seats="2">T12<small>2p ⚡</small></div></div><div class="table-pill" id="pill-T12" style="display:none"></div><span class="zone-caption">💻 Laptop Zone</span></div>
-          <div class="room-zone" data-zone-table="T4"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T4" data-seats="4">T4<small>4p · Centre</small></div></div><div class="table-pill" id="pill-T4" style="display:none"></div><span class="zone-caption">Centre Salon</span></div>
-          <div class="room-zone" data-zone-table="T10"><div class="furniture-set"><span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span><span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-6-long" data-alt="T10" data-seats="6">T10<small>6p · Long Group</small></div></div><div class="table-pill" id="pill-T10" style="display:none"></div><span class="zone-caption">Long Table</span></div>
-          <div class="room-zone" style="background:rgba(19,49,40,.06)"><div style="font-size:17px">🪴</div><div style="font-size:10.5px;font-weight:700">Host Desk</div></div>
-          <div class="room-zone" data-zone-table="T6"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T6" data-seats="4">T6<small>4p · Books</small></div></div><div class="table-pill" id="pill-T6" style="display:none"></div><span class="zone-caption">📚 Bookshelf</span></div>
-          <div class="room-zone" style="background:rgba(19,49,40,.06)"><div style="font-size:17px">🥐</div><div style="font-size:10.5px;font-weight:700">Bakery Case</div></div>
+          <div class="room-zone" data-zone-table="T7"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-round" data-alt="T7">T7<small>2p</small></div></div><div class="table-pill" id="pill-T7" style="display:none"></div><span class="zone-caption">🪟 Window Date</span></div>
+          <div class="room-zone" data-zone-table="T3"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T3">T3<small>2p</small></div></div><div class="table-pill" id="pill-T3" style="display:none"></div><span class="zone-caption">🍵 Matcha Bar</span></div>
+          <div class="room-zone" data-zone-table="T8"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T8">T8<small>4p · Garden</small></div></div><div class="table-pill" id="pill-T8" style="display:none"></div><span class="zone-caption">🌿 Garden View</span></div>
+          <div class="outdoor-deck" data-zone-table="Deck"><span class="zone-caption" style="top:6px;bottom:auto">☀️ Garden Patio</span><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l" style="top:24%"></span><span class="chair-dot ch-l" style="top:50%"></span><span class="chair-dot ch-l" style="top:76%"></span><span class="chair-dot ch-r" style="top:24%"></span><span class="chair-dot ch-r" style="top:50%"></span><span class="chair-dot ch-r" style="top:76%"></span><div class="wood-table sz-8-xl" data-alt="Deck">Deck<small>8 Seats<br>Large</small></div></div><div class="table-pill" id="pill-Deck" style="display:none"></div></div>
+          <div class="room-zone" data-zone-table="T12"><div class="furniture-set"><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-2-sq" data-alt="T12">T12<small>2p ⚡</small></div></div><div class="table-pill" id="pill-T12" style="display:none"></div><span class="zone-caption">💻 Laptop Zone</span></div>
+          <div class="room-zone" data-zone-table="T4"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T4">T4<small>4p · Centre</small></div></div><div class="table-pill" id="pill-T4" style="display:none"></div><span class="zone-caption">Centre Salon</span></div>
+          <div class="room-zone" data-zone-table="T10"><div class="furniture-set"><span class="chair-dot ch-t" style="left:28%"></span><span class="chair-dot ch-t" style="left:72%"></span><span class="chair-dot ch-b" style="left:28%"></span><span class="chair-dot ch-b" style="left:72%"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-6-long" data-alt="T10">T10<small>6p · Long Group</small></div></div><div class="table-pill" id="pill-T10" style="display:none"></div><span class="zone-caption">Long Table</span></div>
+          <div class="room-zone" style="background:rgba(19,49,40,.06);cursor:default"><div style="font-size:17px">🪴</div><div style="font-size:10.5px;font-weight:700">Host Desk</div></div>
+          <div class="room-zone" data-zone-table="T6"><div class="furniture-set"><span class="chair-dot ch-t"></span><span class="chair-dot ch-b"></span><span class="chair-dot ch-l"></span><span class="chair-dot ch-r"></span><div class="wood-table sz-4-med" data-alt="T6">T6<small>4p · Books</small></div></div><div class="table-pill" id="pill-T6" style="display:none"></div><span class="zone-caption">📚 Bookshelf</span></div>
+          <div class="room-zone" style="background:rgba(19,49,40,.06);cursor:default"><div style="font-size:17px">🥐</div><div style="font-size:10.5px;font-weight:700">Bakery Case</div></div>
         </div>
 
         <div class="cafe-bottom-strip">
-          <span class="decor-pill">🔴 Hover booked tables for guest info</span>
+          <span class="decor-pill">🪴 Hover booked tables for details</span>
           <div class="entrance-bar">↑ Main Entrance</div>
           <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
         </div>
@@ -277,17 +1236,30 @@
 </div>
 
 <script type="module">
-  import Vapi from "https://esm.sh";
+  const sdkPath = ["https:/", "esm.sh", "@vapi-ai", "web"].join("/");
+  const { default: Vapi } = await import(sdkPath);
 
   const VAPI_PUBLIC_KEY = "dff4ed4c-207d-4ca2-8ce9-091c27342e60";
   const VAPI_ASSISTANT_ID = "f0012b16-6ebc-424c-9db3-9af9e20bd482";
   const N8N_GET_URL = ["https:/", "sadis.app.n8n.cloud", "webhook", "live-desk-data"].join("/");
   const GAS_BACKUP_URL = "";
-  const STORAGE_KEY = "sonis_cafe_vapi_v6";
+  const STORAGE_KEY = "sonis_cafe_vapi_v5";
+
+  const TABLE_META = [
+    { id: "T7", label: "Table 7", seats: 2, bestFor: ["date", "romantic", "couple"] },
+    { id: "T12", label: "Table 12", seats: 2, bestFor: ["work", "laptop", "study", "solo"] },
+    { id: "T3", label: "Table 3", seats: 2, bestFor: ["casual", "coffee", "quick"] },
+    { id: "T4", label: "Table 4", seats: 4, bestFor: ["family", "casual"] },
+    { id: "T6", label: "Table 6", seats: 4, bestFor: ["family", "reading", "quiet"] },
+    { id: "T8", label: "Table 8", seats: 4, bestFor: ["date", "garden", "celebration"] },
+    { id: "T10", label: "Table 10", seats: 6, bestFor: ["group", "friends", "birthday"] },
+    { id: "Deck", label: "Deck", seats: 8, bestFor: ["group", "party", "large", "outdoor"] }
+  ];
 
   const vapi = new Vapi(VAPI_PUBLIC_KEY);
   let inCall = false, isMuted = false, callSeconds = 0, timerInterval = null;
-  let bookings = [], liveDraft = null, candidateCodes = [], selectedDateFilter = "ALL", currentTableMap = {};
+  let bookings = [], liveDraft = null, selectedDateFilter = "ALL", currentTableMap = {};
+  let bestMatchTableId = null;
 
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -337,8 +1309,34 @@
     return true;
   }
 
+  function findTableEl(name) {
+    const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!clean) return null;
+    if (clean.includes("deck") || clean.includes("patio") || clean.includes("outdoor")) {
+      return document.querySelector("[data-alt='Deck']");
+    }
+    const num = clean.match(/(\d+)/);
+    return num ? document.querySelector("[data-alt='T" + num[1] + "']") : null;
+  }
+
+  function pickBestTable(guests, occasion, occupiedIds) {
+    const party = parseInt(guests, 10) || 2;
+    const occ = String(occasion || "").toLowerCase();
+    const free = TABLE_META.filter(t => !occupiedIds.has(t.id) && t.seats >= party);
+    if (!free.length) return null;
+
+    free.sort((a, b) => {
+      const aMatch = a.bestFor.some(k => occ.includes(k)) ? 1 : 0;
+      const bMatch = b.bestFor.some(k => occ.includes(k)) ? 1 : 0;
+      if (aMatch !== bMatch) return bMatch - aMatch;
+      return (a.seats - party) - (b.seats - party);
+    });
+    return free[0];
+  }
+
   window.selectCalendarDate = (dt) => {
     selectedDateFilter = dt;
+    bestMatchTableId = null;
     renderDashboard();
   };
 
@@ -347,26 +1345,6 @@
     document.getElementById("dateDisplay").innerText = now.toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
     document.getElementById("clockDisplay").innerText = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
   }, 1000);
-
-  function findTableEl(name) {
-    const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (clean.includes("deck")) return document.querySelector("[data-alt='Deck']");
-    const num = clean.match(/(\d+)/);
-    return (num && document.querySelector("[data-alt='T" + num[1] + "']")) || document.querySelector("[data-alt='T7']");
-  }
-
-  function pickBestOpenTables(guests, occupiedSet) {
-    const g = parseInt(guests, 10) || 2;
-    const specs = [
-      { code: "T7", cap: 2 }, { code: "T3", cap: 2 }, { code: "T12", cap: 2 },
-      { code: "T8", cap: 4 }, { code: "T4", cap: 4 }, { code: "T6", cap: 4 },
-      { code: "T10", cap: 6 }, { code: "Deck", cap: 8 }
-    ];
-    const fitting = specs.filter(t => !occupiedSet.has(t.code) && t.cap >= g);
-    if (!fitting.length) return [];
-    const minCap = fitting[0].cap;
-    return fitting.filter(t => t.cap === minCap).map(t => t.code);
-  }
 
   function updateDetailCard(item, isDraft) {
     const badge = document.getElementById("detStatusBadge");
@@ -393,7 +1371,7 @@
     document.getElementById("detEmail").innerText = item.Email || (isDraft ? "Collecting..." : "Confirmed");
     document.getElementById("detNotes").innerText = item.Special_Notes || "Standard Table Setup";
     badge.className = isDraft ? "status-pill-badge collecting" : "status-pill-badge";
-    badge.innerText = isDraft ? "⏳ Checking Best Tables..." : "✓ " + (item.Status || "Confirmed");
+    badge.innerText = isDraft ? "⏳ Taking Info & Checking..." : "✓ " + (item.Status || "Confirmed");
   }
 
   function makeRow(titleText, subText, badgeText, isPending, onClickFn) {
@@ -421,9 +1399,13 @@
   }
 
   function renderDashboard() {
-    document.querySelectorAll(".wood-table").forEach(el => el.classList.remove("booked", "checking", "active"));
+    document.querySelectorAll(".wood-table").forEach(el => el.classList.remove("booked", "active", "best-match"));
     document.querySelectorAll("[data-zone-table]").forEach(z => z.classList.remove("is-booked"));
-    document.querySelectorAll(".table-pill").forEach(p => { p.style.display = "none"; p.classList.remove("best-match"); p.innerText = ""; });
+    document.querySelectorAll(".table-pill").forEach(p => {
+      p.style.display = "none";
+      p.classList.remove("best-pill");
+      p.innerText = "";
+    });
     currentTableMap = {};
 
     const active = bookings.filter(isBookingActive);
@@ -451,15 +1433,15 @@
       : "Bookings on " + selectedDateFilter;
 
     const occ = new Set();
-    filtered.forEach((b, idx) => {
+    filtered.forEach(b => {
       const el = findTableEl(b.Table);
       if (el) {
         const alt = el.getAttribute("data-alt");
         occ.add(alt);
         currentTableMap[alt] = b;
-        el.classList.add(idx === filtered.length - 1 ? "active" : "booked");
-        const zoneEl = document.querySelector("[data-zone-table='" + alt + "']");
-        if (zoneEl) zoneEl.classList.add("is-booked");
+        el.classList.add("booked");
+        const zone = el.closest("[data-zone-table]");
+        if (zone) zone.classList.add("is-booked");
         const pill = document.getElementById("pill-" + alt);
         if (pill) {
           pill.style.display = "inline-block";
@@ -468,19 +1450,19 @@
       }
     });
 
-    // Highlight best candidate open tables during check_table search
-    candidateCodes.forEach(code => {
-      if (!occ.has(code)) {
-        const el = document.querySelector("[data-alt='" + code + "']");
-        if (el) el.classList.add("checking");
-        const pill = document.getElementById("pill-" + code);
+    // Highlight Best Match table during live check_table search
+    if (bestMatchTableId && !occ.has(bestMatchTableId)) {
+      const bestEl = document.querySelector("[data-alt='" + bestMatchTableId + "']");
+      if (bestEl) {
+        bestEl.classList.add("best-match");
+        const pill = document.getElementById("pill-" + bestMatchTableId);
         if (pill) {
           pill.style.display = "inline-block";
-          pill.classList.add("best-match");
+          pill.classList.add("best-pill");
           pill.innerText = "★ Best Match";
         }
       }
-    });
+    }
 
     document.getElementById("bookedCount").innerText = occ.size;
     document.getElementById("availCount").innerText = Math.max(0, 8 - occ.size);
@@ -511,7 +1493,7 @@
     });
   }
 
-  // Hover Tooltip ONLY on Booked Tables (no tooltip on open tables)
+  // Hover tooltip ONLY for booked tables (silent on unbooked tables)
   const tip = document.getElementById("tableHoverTooltip");
   document.querySelectorAll("[data-zone-table]").forEach(z => {
     const c = z.getAttribute("data-zone-table");
@@ -521,14 +1503,13 @@
         tip.style.display = "none";
         return;
       }
-      tip.innerText = "🔴 " + (b.Table || c) + " · Booked (" + (b.Booking_ID || "") + ")\n👤 Guest: " + (b.Name || b.Guest || "Guest") + "\n🗓️ When: " + (b.Day || "") + " at " + (b.Time || "") + "\n👥 Party: " + (b.Guests || 2) + " Guests (" + (b.Occasion || "Casual") + ")\n✉️ Email: " + (b.Email || "--");
+      tip.innerText = "🔴 " + (b.Table || c) + " (" + (b.Booking_ID || "") + ")\n👤 " + (b.Name || b.Guest || "Guest") + "\n🗓️ " + (b.Day || "") + " at " + (b.Time || "") + "\n👥 " + (b.Guests || 2) + " Guests · " + (b.Email || "");
       tip.style.display = "block";
     });
     z.addEventListener("mousemove", e => {
-      if (tip.style.display === "block") {
-        tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px";
-        tip.style.top = Math.min(window.innerHeight - 150, e.clientY + 14) + "px";
-      }
+      if (tip.style.display !== "block") return;
+      tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px";
+      tip.style.top = Math.min(window.innerHeight - 140, e.clientY + 14) + "px";
     });
     z.addEventListener("mouseleave", () => { tip.style.display = "none"; });
     z.addEventListener("click", () => { if (currentTableMap[c]) updateDetailCard(currentTableMap[c], false); });
@@ -537,7 +1518,7 @@
   function resetCallUI() {
     inCall = false;
     liveDraft = null;
-    candidateCodes = [];
+    bestMatchTableId = null;
     if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     callSeconds = 0;
     document.getElementById("callTimer").innerText = "00:00";
@@ -624,25 +1605,28 @@
       if (fn === "check_table") {
         const dm = extractDayMonth(args.day);
         if (dm) selectedDateFilter = dm;
-        const dayBookings = dm ? bookings.filter(b => isBookingActive(b) && extractDayMonth(b.Day) === dm) : bookings.filter(isBookingActive);
-        const occSet = new Set();
+
+        const dayBookings = bookings.filter(b => isBookingActive(b) && (!dm || extractDayMonth(b.Day) === dm));
+        const occIds = new Set();
         dayBookings.forEach(b => {
           const el = findTableEl(b.Table);
-          if (el) occSet.add(el.getAttribute("data-alt"));
+          if (el) occIds.add(el.getAttribute("data-alt"));
         });
-        candidateCodes = pickBestOpenTables(args.guests, occSet);
+
+        const best = pickBestTable(args.guests, args.occasion, occIds);
+        bestMatchTableId = best ? best.id : null;
+
         liveDraft = {
           Name: "Guest on Call",
           Day: args.day || "Today",
           Time: args.time || "Checking...",
           Guests: args.guests || 2,
           Occasion: args.occasion || "Casual",
-          Table: candidateCodes.length ? candidateCodes.join(" / ") : "Checking..."
+          Table: best ? ("★ " + best.label + " (Best Match)") : "Checking..."
         };
         renderDashboard();
       }
       if (fn === "book_table") {
-        candidateCodes = [];
         bookings.push({
           Booking_ID: "SC-" + Math.floor(100 + Math.random() * 900),
           Day: args.day || "Today",
@@ -657,6 +1641,7 @@
           Status: "Confirmed"
         });
         liveDraft = null;
+        bestMatchTableId = null;
         saveLocal();
         const dm = extractDayMonth(args.day);
         if (dm) selectedDateFilter = dm;
