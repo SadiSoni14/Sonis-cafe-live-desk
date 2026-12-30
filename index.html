@@ -4,9 +4,10 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Soni's Cafe · Botanical Sage & Coastal Desk</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
-<link rel="preconnect" href="https://googleapis.com">
-<link href="https://googleapis.com" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --forest-nav: #133128;
@@ -78,7 +79,6 @@
   .brand-name { font-size: 27px; font-weight: 700; line-height: 1.05; color: #ffffff; }
   .brand-tagline { font-size: 11px; font-style: italic; color: #a7c7bc; margin-top: 4px; }
 
-  /* Naina Agent Card inside Dark Green Sidebar */
   .naina-agent-box {
     background: rgba(255, 255, 255, 0.07);
     border: 1px solid rgba(167, 243, 208, 0.22);
@@ -235,19 +235,14 @@
     min-width: 0;
   }
 
-  /* Clean Top Status & Quick Controls Bar */
   .top-row {
     display: grid;
     grid-template-columns: minmax(0, 1.75fr) 235px 185px;
     gap: 12px;
     min-width: 0;
   }
-  @media (max-width: 1180px) {
-    .top-row { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 680px) {
-    .top-row { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1180px) { .top-row { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 680px) { .top-row { grid-template-columns: 1fr; } }
 
   .desk-status-banner {
     display: flex;
@@ -269,16 +264,13 @@
   }
   .qa-tile:hover { background: #dcece5; }
 
-  /* Middle Floor Plan + Right Booking Details */
   .mid-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 320px;
     gap: 12px;
     min-height: 0;
   }
-  @media (max-width: 1180px) {
-    .mid-row { grid-template-columns: 1fr; }
-  }
+  @media (max-width: 1180px) { .mid-row { grid-template-columns: 1fr; } }
 
   .cafe-interior {
     background:
@@ -325,15 +317,8 @@
     min-height: 290px;
   }
   @media (max-width: 780px) {
-    .real-cafe-layout {
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: auto;
-    }
-    .outdoor-deck {
-      grid-column: span 2 !important;
-      grid-row: auto !important;
-      padding: 14px 8px;
-    }
+    .real-cafe-layout { grid-template-columns: repeat(2, 1fr); grid-template-rows: auto; }
+    .outdoor-deck { grid-column: span 2 !important; grid-row: auto !important; padding: 14px 8px; }
     .sz-8-xl { width: 140px !important; height: 64px !important; }
   }
 
@@ -347,8 +332,9 @@
     justify-content: center;
     position: relative;
     padding: 14px 5px 22px 5px;
-    cursor: pointer;
+    cursor: default;
   }
+  .room-zone.is-booked { cursor: pointer; }
   .zone-caption {
     position: absolute;
     bottom: 4px;
@@ -370,8 +356,9 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    cursor: pointer;
+    cursor: default;
   }
+  .outdoor-deck.is-booked { cursor: pointer; }
 
   .furniture-set { position: relative; display: flex; align-items: center; justify-content: center; }
   .chair-dot { position: absolute; background: #274c43; border: 1px solid #132620; border-radius: 3px; z-index: 1; }
@@ -399,11 +386,22 @@
   .sz-6-long{width:112px;height:50px;border-radius:13px;font-size:13px}
   .sz-8-xl{width:76px;height:185px;border-radius:15px;font-size:14px}
 
+  /* Distinct Booked Table Color */
   .wood-table.booked, .wood-table.active {
     background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%) !important;
     border: 2.5px solid #881337 !important;
     color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.35) !important;
   }
+
+  /* Best Match Highlight during Search */
+  .wood-table.best-match {
+    background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+    border: 2.5px solid #78350f !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.35), 0 8px 18px rgba(217, 119, 6, 0.35) !important;
+  }
+
   .table-pill {
     margin-top: 6px;
     font-size: 9px;
@@ -415,6 +413,10 @@
     white-space: nowrap;
     z-index: 3;
   }
+  .table-pill.best-pill {
+    background: #92400e;
+    color: #fef3c7;
+  }
 
   #tableHoverTooltip {
     position: fixed;
@@ -424,7 +426,7 @@
     min-width: 220px;
     background: linear-gradient(180deg, #133128 0%, #0c221b 100%);
     color: #ecfdf5;
-    border: 1.5px solid #6ee7b7;
+    border: 1.5px solid #fda4af;
     border-radius: 14px;
     padding: 11px 14px;
     box-shadow: 0 16px 36px rgba(12, 34, 27, 0.35);
@@ -437,7 +439,6 @@
   .entrance-bar { background: #133128; color: #ecfdf5; font-size: 11px; font-weight: 700; padding: 4px 18px; border-radius: 999px; border: 1px solid #3c8c76; }
   .decor-pill { font-size: 10.5px; font-weight: 600; color: #133128; background: rgba(255, 255, 255, 0.88); padding: 3px 11px; border-radius: 999px; }
 
-  /* Right Booking Details & Upcoming Stack */
   .right-stack { display: flex; flex-direction: column; gap: 8px; min-height: 0; height: 100%; }
   .booking-details-card {
     background: linear-gradient(180deg, #f7fcfa 0%, #eef7f3 100%);
@@ -499,7 +500,6 @@
   }
   .tag-status { padding: 2px 8px; border-radius: 7px; font-weight: 700; font-size: 10px; }
 
-  /* Bottom Calendar + Live Ledger + Email Row */
   .bot-row { display: grid; grid-template-columns: 1fr 1.35fr 1.15fr; gap: 12px; }
   @media (max-width: 1180px) { .bot-row { grid-template-columns: 1fr; } }
 
@@ -546,12 +546,8 @@
         </div>
       </div>
 
-      <div class="chat-feed" id="chatFeed">
-        <div class="chat-bubble ai">
-          <span class="chat-sender">Naina</span>
-          Namaste! Tap the green phone button above to speak with me in English, Hindi, or Hinglish.
-        </div>
-      </div>
+      <!-- Empty by default so only real live conversation appears -->
+      <div class="chat-feed" id="chatFeed"></div>
     </div>
 
     <div class="sidebar-footer">
@@ -580,8 +576,8 @@
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
-        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Tue, 29 Dec 2026</div>
-        <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">08:01 PM</div>
+        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Wed, 30 Dec 2026</div>
+        <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">--:--</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
     </div>
@@ -612,7 +608,7 @@
         </div>
 
         <div class="cafe-bottom-strip">
-          <span class="decor-pill">🪴 Hover or tap any table for details</span>
+          <span class="decor-pill">🪴 Hover booked tables for details</span>
           <div class="entrance-bar">↑ Main Entrance</div>
           <span class="decor-pill" id="floorSyncBadge">● 32 Seats · Live</span>
         </div>
@@ -701,9 +697,21 @@
   const GAS_BACKUP_URL = "";
   const STORAGE_KEY = "sonis_cafe_vapi_v5";
 
+  const TABLE_META = [
+    { id: "T7", label: "Table 7", seats: 2, bestFor: ["date", "romantic", "couple"] },
+    { id: "T12", label: "Table 12", seats: 2, bestFor: ["work", "laptop", "study", "solo"] },
+    { id: "T3", label: "Table 3", seats: 2, bestFor: ["casual", "coffee", "quick"] },
+    { id: "T4", label: "Table 4", seats: 4, bestFor: ["family", "casual"] },
+    { id: "T6", label: "Table 6", seats: 4, bestFor: ["family", "reading", "quiet"] },
+    { id: "T8", label: "Table 8", seats: 4, bestFor: ["date", "garden", "celebration"] },
+    { id: "T10", label: "Table 10", seats: 6, bestFor: ["group", "friends", "birthday"] },
+    { id: "Deck", label: "Deck", seats: 8, bestFor: ["group", "party", "large", "outdoor"] }
+  ];
+
   const vapi = new Vapi(VAPI_PUBLIC_KEY);
   let inCall = false, isMuted = false, callSeconds = 0, timerInterval = null;
   let bookings = [], liveDraft = null, selectedDateFilter = "ALL", currentTableMap = {};
+  let bestMatchTableId = null;
 
   try {
     const s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -753,8 +761,33 @@
     return true;
   }
 
+  function findTableEl(name) {
+    const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!clean) return null;
+    if (clean.includes("deck") || clean.includes("patio") || clean.includes("outdoor")) {
+      return document.querySelector("[data-alt='Deck']");
+    }
+    const num = clean.match(/(\d+)/);
+    return num ? document.querySelector("[data-alt='T" + num[1] + "']") : null;
+  }
+
+  function pickBestTable(guests, occasion, occupiedIds) {
+    const party = parseInt(guests, 10) || 2;
+    const occ = String(occasion || "").toLowerCase();
+    const free = TABLE_META.filter(t => !occupiedIds.has(t.id) && t.seats >= party);
+    if (!free.length) return null;
+    free.sort((a, b) => {
+      const aMatch = a.bestFor.some(k => occ.includes(k)) ? 1 : 0;
+      const bMatch = b.bestFor.some(k => occ.includes(k)) ? 1 : 0;
+      if (aMatch !== bMatch) return bMatch - aMatch;
+      return (a.seats - party) - (b.seats - party);
+    });
+    return free[0];
+  }
+
   window.selectCalendarDate = (dt) => {
     selectedDateFilter = dt;
+    bestMatchTableId = null;
     renderDashboard();
   };
 
@@ -763,13 +796,6 @@
     document.getElementById("dateDisplay").innerText = now.toLocaleDateString("en-US", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
     document.getElementById("clockDisplay").innerText = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
   }, 1000);
-
-  function findTableEl(name) {
-    const clean = String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (clean.includes("deck")) return document.querySelector("[data-alt='Deck']");
-    const num = clean.match(/(\d+)/);
-    return (num && document.querySelector("[data-alt='T" + num[1] + "']")) || document.querySelector("[data-alt='T7']");
-  }
 
   function updateDetailCard(item, isDraft) {
     const badge = document.getElementById("detStatusBadge");
@@ -824,8 +850,9 @@
   }
 
   function renderDashboard() {
-    document.querySelectorAll(".wood-table").forEach(el => el.classList.remove("booked", "active"));
-    document.querySelectorAll(".table-pill").forEach(p => { p.style.display = "none"; p.innerText = ""; });
+    document.querySelectorAll(".wood-table").forEach(el => el.classList.remove("booked", "active", "best-match"));
+    document.querySelectorAll("[data-zone-table]").forEach(z => z.classList.remove("is-booked"));
+    document.querySelectorAll(".table-pill").forEach(p => { p.style.display = "none"; p.classList.remove("best-pill"); p.innerText = ""; });
     currentTableMap = {};
 
     const active = bookings.filter(isBookingActive);
@@ -860,6 +887,8 @@
         occ.add(alt);
         currentTableMap[alt] = b;
         el.classList.add("booked");
+        const zone = el.closest("[data-zone-table]");
+        if (zone) zone.classList.add("is-booked");
         const pill = document.getElementById("pill-" + alt);
         if (pill) {
           pill.style.display = "inline-block";
@@ -867,6 +896,19 @@
         }
       }
     });
+
+    if (bestMatchTableId && !occ.has(bestMatchTableId)) {
+      const bestEl = document.querySelector("[data-alt='" + bestMatchTableId + "']");
+      if (bestEl) {
+        bestEl.classList.add("best-match");
+        const pill = document.getElementById("pill-" + bestMatchTableId);
+        if (pill) {
+          pill.style.display = "inline-block";
+          pill.classList.add("best-pill");
+          pill.innerText = "★ Best Match";
+        }
+      }
+    }
 
     document.getElementById("bookedCount").innerText = occ.size;
     document.getElementById("availCount").innerText = Math.max(0, 8 - occ.size);
@@ -897,17 +939,21 @@
     });
   }
 
+  /* Hover tooltip only for booked tables */
   const tip = document.getElementById("tableHoverTooltip");
   document.querySelectorAll("[data-zone-table]").forEach(z => {
     const c = z.getAttribute("data-zone-table");
     z.addEventListener("mouseenter", () => {
       const b = currentTableMap[c];
-      tip.innerText = b
-        ? ("🔴 " + (b.Table || c) + " (" + (b.Booking_ID || "") + ")\n👤 " + (b.Name || b.Guest || "Guest") + "\n🗓️ " + (b.Day || "") + " at " + (b.Time || "") + "\n👥 " + (b.Guests || 2) + " Guests · " + (b.Email || ""))
-        : ("🟢 " + c + " · Open for reservation");
+      if (!b) {
+        tip.style.display = "none";
+        return;
+      }
+      tip.innerText = "🔴 " + (b.Table || c) + " (" + (b.Booking_ID || "") + ")\n👤 " + (b.Name || b.Guest || "Guest") + "\n🗓️ " + (b.Day || "") + " at " + (b.Time || "") + "\n👥 " + (b.Guests || 2) + " Guests · " + (b.Email || "");
       tip.style.display = "block";
     });
     z.addEventListener("mousemove", e => {
+      if (tip.style.display !== "block") return;
       tip.style.left = Math.min(window.innerWidth - 260, e.clientX + 14) + "px";
       tip.style.top = Math.min(window.innerHeight - 140, e.clientY + 14) + "px";
     });
@@ -918,6 +964,7 @@
   function resetCallUI() {
     inCall = false;
     liveDraft = null;
+    bestMatchTableId = null;
     if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
     callSeconds = 0;
     document.getElementById("callTimer").innerText = "00:00";
@@ -1002,16 +1049,25 @@
         : (tc?.function?.arguments || {});
 
       if (fn === "check_table") {
+        const dm = extractDayMonth(args.day);
+        if (dm) selectedDateFilter = dm;
+        const dayBookings = bookings.filter(b => isBookingActive(b) && (!dm || extractDayMonth(b.Day) === dm));
+        const occIds = new Set();
+        dayBookings.forEach(b => {
+          const el = findTableEl(b.Table);
+          if (el) occIds.add(el.getAttribute("data-alt"));
+        });
+        const best = pickBestTable(args.guests, args.occasion, occIds);
+        bestMatchTableId = best ? best.id : null;
+
         liveDraft = {
           Name: "Guest on Call",
           Day: args.day || "Today",
           Time: args.time || "Checking...",
           Guests: args.guests || 2,
           Occasion: args.occasion || "Casual",
-          Table: "Checking..."
+          Table: best ? ("★ " + best.label + " (Best Match)") : "Checking..."
         };
-        const dm = extractDayMonth(args.day);
-        if (dm) selectedDateFilter = dm;
         renderDashboard();
       }
       if (fn === "book_table") {
@@ -1029,6 +1085,7 @@
           Status: "Confirmed"
         });
         liveDraft = null;
+        bestMatchTableId = null;
         saveLocal();
         const dm = extractDayMonth(args.day);
         if (dm) selectedDateFilter = dm;
