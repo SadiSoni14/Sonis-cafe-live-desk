@@ -576,7 +576,7 @@
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8px">
-        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Wed, 30 Dec 2026</div>
+        <div style="font-size:11.5px;font-weight:600;color:var(--muted)" id="dateDisplay">Fri, 01 Jan 2027</div>
         <div class="sans-num" style="font-size:21px;font-weight:800" id="clockDisplay">--:--</div>
         <div style="font-size:12px;font-weight:700;color:var(--teal-accent)">☀️ 26°C · Banswara</div>
       </div>
@@ -722,15 +722,38 @@
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings)); } catch (e) {}
   };
 
+  function normalizeBrandText(text) {
+    return String(text || "")
+      .replace(/\bSony('?s)?\s+Cafe\b/gi, "Soni's Cafe")
+      .replace(/\bSony's\b/gi, "Soni's")
+      .trim();
+  }
+
   function appendChat(role, text) {
+    const cleanText = normalizeBrandText(text);
+    if (!cleanText) return;
     const feed = document.getElementById("chatFeed");
+    const roleClass = role === "assistant" ? "ai" : "user";
+    const lastBubble = feed.lastElementChild;
+
+    // Merge consecutive sentences from the same speaker into one paragraph bubble
+    if (lastBubble && lastBubble.classList.contains(roleClass)) {
+      const body = lastBubble.querySelector(".chat-body");
+      if (body) {
+        body.innerText = body.innerText + " " + cleanText;
+        feed.scrollTop = feed.scrollHeight;
+        return;
+      }
+    }
+
     const bubble = document.createElement("div");
-    bubble.className = "chat-bubble " + (role === "assistant" ? "ai" : "user");
+    bubble.className = "chat-bubble " + roleClass;
     const sender = document.createElement("span");
     sender.className = "chat-sender";
     sender.innerText = role === "assistant" ? "Naina" : "Guest";
     const body = document.createElement("span");
-    body.innerText = text;
+    body.className = "chat-body";
+    body.innerText = cleanText;
     bubble.append(sender, body);
     feed.appendChild(bubble);
     feed.scrollTop = feed.scrollHeight;
@@ -743,22 +766,8 @@
   }
 
   function isBookingActive(b) {
-    if (String(b.Status || "Confirmed").trim() === "Cancelled") return false;
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    if (b.date_iso && /^\d{4}-\d{2}-\d{2}$/.test(String(b.date_iso).trim())) {
-      const p = String(b.date_iso).trim().split("-").map(Number);
-      return new Date(p[0], p[1] - 1, p[2]) >= today;
-    }
-    const dm = extractDayMonth(b.Day);
-    const mon = { Jan:0, Feb:1, Mar:2, Apr:3, May:4, Jun:5, Jul:6, Aug:7, Sep:8, Oct:9, Nov:10, Dec:11 };
-    if (dm) {
-      const splitDm = dm.split(" ");
-      let y = now.getFullYear();
-      if (now.getMonth() === 11 && mon[splitDm[1]] === 0) y++;
-      return new Date(y, mon[splitDm[1]], parseInt(splitDm[0], 10)) >= today;
-    }
-    return true;
+    // Keep all non-cancelled bookings so confirmed tables never disappear on refresh
+    return String(b.Status || "Confirmed").trim() !== "Cancelled";
   }
 
   function findTableEl(name) {
@@ -856,10 +865,6 @@
     currentTableMap = {};
 
     const active = bookings.filter(isBookingActive);
-    if (active.length !== bookings.length) {
-      bookings = active;
-      saveLocal();
-    }
 
     const bookedDays = new Set(active.map(b => extractDayMonth(b.Day)).filter(Boolean));
     document.querySelectorAll(".cal-day").forEach(el => {
@@ -1071,7 +1076,7 @@
         renderDashboard();
       }
       if (fn === "book_table") {
-        bookings.push({
+        const newBooking = {
           Booking_ID: "SC-" + Math.floor(100 + Math.random() * 900),
           Day: args.day || "Today",
           date_iso: args.date_iso || "",
@@ -1083,12 +1088,13 @@
           Occasion: args.occasion || "Casual",
           Special_Notes: args.special_notes || "Standard",
           Status: "Confirmed"
-        });
+        };
+        bookings.push(newBooking);
         liveDraft = null;
         bestMatchTableId = null;
         saveLocal();
         const dm = extractDayMonth(args.day);
-        if (dm) selectedDateFilter = dm;
+        selectedDateFilter = dm || "ALL";
         document.getElementById("floorSyncBadge").innerText = "● Table Booked!";
         document.getElementById("emailTime").innerText = "Sent just now";
         renderDashboard();
